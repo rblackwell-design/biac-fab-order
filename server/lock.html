@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIAC Fab Orders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#dfe3e6; --panel:#f4f6f7; --ink:#1d2a33; --muted:#5b6872;
+  --line:#aab4bc; --blue:#1f5f8b; --blue-ink:#ffffff; --danger:#a83232;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#161b1f; --panel:#1d2429; --ink:#e6ebee; --muted:#9aa7b0;
+    --line:#3a454d; --blue:#5aa6dc; --blue-ink:#0d1a24; --danger:#e07272; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Helvetica Neue",Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 1.2rem) 1rem calc(env(safe-area-inset-bottom,0px) + 1.2rem)}
+.card{width:min(100%,420px);background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:1.3rem 1.1rem 1.2rem;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+h1{margin:0 0 .25rem;font:700 1.7rem "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-align:center}
+.sub{margin:0 0 1rem;text-align:center;color:var(--muted);font-weight:600}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:.2rem}
+input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:.7rem .7rem;min-height:48px;letter-spacing:.18em;text-align:center;font-size:1.35rem;font-weight:700}
+input:focus,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+button{width:100%;margin-top:.8rem;border:none;border-radius:8px;padding:.8rem 1.2rem;min-height:50px;font:700 1.2rem "Barlow Condensed",Arial,sans-serif;cursor:pointer;background:var(--blue);color:var(--blue-ink)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.msg{min-height:1.3em;margin:.8rem 0 0;font-weight:600;text-align:center}
+.msg.err{color:var(--danger)}
+.note{margin:1rem 0 0;color:var(--muted);font-size:.88rem;text-align:center}
+</style>
+</head>
+<body>
+  <form class="card" id="lockForm">
+    <h1>BIAC Fab Orders</h1>
+    <p class="sub">Enter the shop PIN to open the fab order book.</p>
+    <label for="pin">PIN</label>
+    <input id="pin" name="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="32" autofocus>
+    <button type="submit" id="go">Unlock</button>
+    <p class="msg" id="msg" role="status"><!--LOCKMSG--></p>
+    <p class="note">Crew PIN opens new orders and the shop queue. Owner PIN also unlocks shop management.</p>
+  </form>
+<script>
+const form = document.getElementById("lockForm");
+const pin = document.getElementById("pin");
+const msg = document.getElementById("msg");
+const go = document.getElementById("go");
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  msg.className = "msg";
+  msg.textContent = "";
+  go.disabled = true;
+  try {
+    const r = await fetch("/api/login", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ pin: pin.value }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      msg.className = "msg err";
+      msg.textContent = data.message || "That PIN didn’t work.";
+      pin.select();
+      return;
+    }
+    location.reload();
+  } catch {
+    msg.className = "msg err";
+    msg.textContent = "Couldn’t reach the shop. Check your signal and try again.";
+  } finally {
+    go.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

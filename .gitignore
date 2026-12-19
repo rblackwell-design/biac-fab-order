@@ -1,0 +1,6 @@
+node_modules/
+.next/
+.pglite/
+.local-pins
+*.log
+.DS_Store

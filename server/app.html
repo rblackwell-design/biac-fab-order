@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIAC Fab Orders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#dfe3e6; --steel:#c9cfd4; --panel:#f4f6f7; --ink:#1d2a33; --muted:#5b6872;
+  --line:#aab4bc; --canary:#fbeea6; --canary-line:#d9c766; --blue:#1f5f8b; --blue-ink:#ffffff;
+  --new:#1f5f8b; --prog:#b86e00; --done:#2e7d4f; --danger:#a83232;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161b1f; --steel:#222a30; --panel:#1d2429; --ink:#e6ebee; --muted:#9aa7b0;
+    --line:#3a454d; --canary:#3a361d; --canary-line:#6b6230; --blue:#5aa6dc; --blue-ink:#0d1a24;
+    --new:#5aa6dc; --prog:#e3a33f; --done:#5cbf86; --danger:#e07272; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161b1f; --steel:#222a30; --panel:#1d2429; --ink:#e6ebee; --muted:#9aa7b0;
+  --line:#3a454d; --canary:#3a361d; --canary-line:#6b6230; --blue:#5aa6dc; --blue-ink:#0d1a24;
+  --new:#5aa6dc; --prog:#e3a33f; --done:#5cbf86; --danger:#e07272; color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+details>*{box-sizing:border-box}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Helvetica Neue",Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:var(--bg)}
+.bar{max-width:760px;margin:0 auto;padding:.35rem .75rem;display:flex;align-items:center;gap:.6rem;justify-content:space-between}
+.bar h1{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.tabs{display:flex;gap:.2rem}
+.tabs button{background:transparent;color:var(--bg);border:2px solid transparent;border-radius:6px;padding:.15rem .55rem;min-height:34px;white-space:nowrap;font:600 .98rem "Barlow Condensed",Arial,sans-serif;cursor:pointer;opacity:.75}
+.tabs button[aria-selected="true"]{opacity:1;border-color:var(--bg)}
+.tabs .count{display:inline-block;min-width:1.3em;margin-left:.3em;padding:0 .3em;border-radius:99px;background:var(--canary);color:#1d2a33;font-size:.85em;text-align:center}
+main{max-width:760px;margin:0 auto;padding:1rem}
+.view[hidden]{display:none}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:.2rem}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:6px;padding:.55rem .6rem;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.grid{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.job{background:var(--panel);border:1.5px solid var(--line);border-radius:8px;padding:1rem;margin-bottom:1rem}
+.job h2,.items-head h2{margin:0 0 .6rem;font-size:1.3rem}
+.items-head{display:flex;justify-content:space-between;align-items:baseline}
+.items-head span{color:var(--muted);font-size:.9rem}
+.picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:.5rem;margin:.4rem 0 1rem}
+.picker button{background:var(--steel);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:.6rem .4rem;font:600 1rem "Barlow Condensed",Arial,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.picker svg{width:36px;height:28px;stroke:var(--ink);fill:none;stroke-width:2}
+.sub{margin:.2rem 0 0;font:600 .95rem "Barlow Condensed",Arial,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.fpick{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.fpick button{font-size:.9rem;line-height:1.1;text-align:center;padding:.5rem .3rem}
+.fpick button b{font-size:1.05rem}
+.ticket{background:var(--canary);border:1.5px solid var(--canary-line);border-radius:4px;padding:.9rem 1rem 1rem;margin-bottom:.8rem;position:relative}
+.ticket::before{content:"";position:absolute;left:0;right:0;top:-1.5px;height:6px;background:radial-gradient(circle at 6px 0,var(--bg) 3px,transparent 3.5px) 0 0/12px 6px repeat-x}
+.ticket-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+.ticket-top h3{margin:0;font-size:1.25rem}
+.ticket input,.ticket select,.ticket textarea{background:color-mix(in srgb,var(--panel) 70%,transparent)}
+.icon-btn{background:none;border:none;color:var(--danger);font:600 .95rem Barlow,Arial,sans-serif;cursor:pointer;padding:.4rem;min-height:44px}
+.size{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.size .seg{display:flex}
+.size .seg button{flex:1;min-height:36px;padding:0 .4rem}
+.seg button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 .6rem;min-height:44px;font:600 .9rem Barlow,Arial,sans-serif;cursor:pointer}
+.seg button:first-child{border-radius:6px 0 0 6px}
+.seg button:last-child{border-radius:0 6px 6px 0;border-left:none}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.size .dims{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.size .dims>span{display:none}
+.dim{display:flex;min-width:0}
+.dim .dl{flex:none;width:1.35rem;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-right:none;border-radius:6px 0 0 6px;font:700 .85rem Barlow,Arial,sans-serif;color:var(--muted);background:color-mix(in srgb,var(--panel) 45%,transparent)}
+.dim input{width:2.9rem;flex:none;border-radius:0;text-align:center;font-weight:600;padding:.55rem .1rem}
+.dim select{flex:0 0 auto;width:4.1rem;min-width:0;border-left:none;border-radius:0 6px 6px 0;padding:.45rem 10px .45rem .25rem;font-weight:700;font-size:.85rem;-webkit-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 8px) 50%,calc(100% - 4px) 50%;background-size:4px 4px;background-repeat:no-repeat}
+.check{display:flex;align-items:center;gap:.5rem;min-height:44px;font-weight:600;color:var(--ink);font-size:.95rem}
+.check input{width:22px;min-height:22px;height:22px}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.btn{border:none;border-radius:8px;padding:.75rem 1.2rem;min-height:48px;font:700 1.1rem "Barlow Condensed",Arial,sans-serif;cursor:pointer;background:var(--steel);color:var(--ink);border:1.5px solid var(--line)}
+.btn.primary{background:var(--blue);color:var(--blue-ink);border-color:var(--blue);flex:1}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{margin:.8rem 0 0;font-weight:600}
+.msg.err{color:var(--danger)} .msg.ok{color:var(--done)}
+.empty{text-align:center;color:var(--muted);padding:2rem 1rem;border:2px dashed var(--line);border-radius:8px}
+.filters{display:flex;gap:.4rem;margin-bottom:.8rem;overflow-x:auto}
+.filters button{flex:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:.35rem .9rem;min-height:40px;font:600 .95rem Barlow,Arial,sans-serif;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.order{background:var(--panel);border:1.5px solid var(--line);border-left:6px solid var(--new);border-radius:8px;margin-bottom:.7rem}
+.order.in-progress{border-left-color:var(--prog)} .order.done{border-left-color:var(--done);opacity:.85}
+.order summary{list-style:none;cursor:pointer;padding:.8rem 1rem;display:grid;grid-template-columns:1fr auto;gap:.15rem .8rem}
+.order summary::-webkit-details-marker{display:none}
+.order .jobname{font:700 1.2rem "Barlow Condensed",Arial,sans-serif}
+.order .meta{color:var(--muted);font-size:.9rem;grid-column:1}
+.status{grid-row:1/span 2;grid-column:2;align-self:center;font:700 .95rem "Barlow Condensed",Arial,sans-serif;padding:.2rem .6rem;border-radius:4px;border:1.5px solid currentColor;color:var(--new)}
+.in-progress .status{color:var(--prog)} .done .status{color:var(--done)}
+.order-body{padding:0 1rem 1rem;border-top:1.5px solid var(--line)}
+.lines{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:.95rem}
+.table-wrap{overflow-x:auto}
+.lines th{text-align:left;font:600 .9rem "Barlow Condensed",Arial,sans-serif;color:var(--muted);border-bottom:1.5px solid var(--line);padding:.3rem .4rem}
+.lines td{border-bottom:1px solid var(--line);padding:.45rem .4rem;vertical-align:top}
+.lines td:first-child{font-weight:700;white-space:nowrap}
+.note{color:var(--muted);font-size:.9rem}
+.status-row{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.status-row .btn{padding:.5rem .9rem;min-height:44px;font-size:1rem}
+.status-row .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.drawing{grid-column:1/-1;background:color-mix(in srgb,var(--panel) 55%,transparent);border:1px dashed var(--canary-line);border-radius:6px;padding:.25rem}
+.fd{display:block;width:100%;max-width:440px;max-height:240px;margin:0 auto}
+.fd .o{fill:color-mix(in srgb,var(--panel) 70%,transparent);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.fd .d{stroke:var(--ink);stroke-width:.8;fill:none}
+.fd .m{stroke:var(--ink);stroke-width:1.2;fill:none}
+.fd .x{stroke:var(--muted);stroke-width:.7;stroke-dasharray:3 2;fill:none}
+.fd text{font:600 10.5px Barlow,Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--canary);stroke-width:3px;stroke-linejoin:round}
+.fd text.ph{fill:var(--muted);font-weight:500}
+.order .fd{max-width:260px;margin:.3rem 0}
+.order .fd text{stroke:var(--panel)}
+.sv{margin:.7rem 0;overflow:hidden}
+.svp{position:relative;margin-bottom:10px}
+.sv .sheet{margin:0;transform-origin:top left;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.sv .chkd[data-i]{cursor:pointer}
+.editbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--prog);color:#fff;border-radius:8px;padding:.5rem .6rem .5rem .9rem;margin-bottom:1rem;font-weight:600}
+.editbar .btn{min-height:40px;padding:.4rem .8rem;font-size:1rem}
+.elevbox{display:flex}
+.elevbox.amt select{border-radius:6px 0 0 6px;flex:1;min-width:0}
+.elevbox input{width:3.4rem;flex:none;border-left:none;border-radius:0 6px 6px 0;text-align:center;font-weight:600;padding:.55rem .2rem}
+@media (max-width:440px){main{padding:.75rem .55rem}.ticket{padding:.85rem .65rem 1rem}.ticket .grid{gap:.6rem .5rem}}
+.fd .ah{fill:var(--ink);stroke:none}
+.fd text.endlab{font-size:9px;font-weight:700;fill:var(--muted)}
+.fd text.tb{font-weight:800;font-size:12px;letter-spacing:.04em;fill:var(--blue)}
+.fd text.warn{fill:var(--danger);font-size:10px}
+.fd .cl{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* compact fitting fields: small boxes that only take the room they need */
+.ticket .grid{display:flex;flex-wrap:wrap;gap:.6rem .55rem;align-items:flex-end}
+.ticket .grid>.full,.ticket .grid>.drawing{flex:1 1 100%}
+.ticket .grid>.sz{flex:1 1 140px;min-width:0}
+.ticket .grid>.ctxt{flex:0 1 calc(50% - .3rem);min-width:0}
+.ticket .trio{display:contents}
+.ticket .cnum,.ticket .csel{flex:0 0 auto}
+.ticket .cnum input{width:4.6rem;text-align:center}
+.ticket .cq input{width:3.2rem}
+.ticket .csel>select,.ticket .csel .elevbox select{width:auto;min-width:4.2rem;padding-right:.3rem}
+.ticket .csel .elevbox.amt select{flex:none}
+.ticket .grid label{white-space:nowrap}
+/* ticket color choices (light, then dark mode) */
+:root[data-ticket="white"]{--canary:#ffffff;--canary-line:#c3cbd1}
+:root[data-ticket="gray"]{--canary:#e8ebed;--canary-line:#b6bec4}
+:root[data-ticket="blue"]{--canary:#dcebf7;--canary-line:#9dbfdc}
+:root[data-ticket="green"]{--canary:#e1f1de;--canary-line:#a6cc9f}
+:root[data-ticket="tan"]{--canary:#f1e6d4;--canary-line:#cdb994}
+@media (prefers-color-scheme: dark){
+  :root[data-ticket="white"]:not([data-theme="light"]){--canary:#2a3238;--canary-line:#46525b}
+  :root[data-ticket="gray"]:not([data-theme="light"]){--canary:#242a2f;--canary-line:#3f4950}
+  :root[data-ticket="blue"]:not([data-theme="light"]){--canary:#1b2b39;--canary-line:#34516a}
+  :root[data-ticket="green"]:not([data-theme="light"]){--canary:#1c3020;--canary-line:#385b3e}
+  :root[data-ticket="tan"]:not([data-theme="light"]){--canary:#342c20;--canary-line:#5e4f37}
+}
+.tcolor{display:flex;align-items:center;gap:.55rem;margin-top:1.4rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-weight:600;font-size:.9rem;flex-wrap:wrap}
+.tcolor button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.tcolor button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.tcolor [data-tc="canary"]{background:#fbeea6}.tcolor [data-tc="white"]{background:#fff}.tcolor [data-tc="gray"]{background:#e8ebed}
+.tcolor [data-tc="blue"]{background:#dcebf7}.tcolor [data-tc="green"]{background:#e1f1de}.tcolor [data-tc="tan"]{background:#f1e6d4}
+.qsearch{margin-bottom:.6rem;font-weight:600}
+.jobgroup{margin-bottom:1rem}
+.jg-head{display:grid;grid-template-columns:1fr auto;gap:.1rem .6rem;width:100%;text-align:left;background:var(--ink);color:var(--bg);border:none;border-radius:8px;padding:.6rem .9rem;cursor:pointer;font:inherit}
+.jg-title{font:700 1.25rem "Barlow Condensed",Arial,sans-serif}
+.jg-meta{grid-column:1;font-size:.88rem;opacity:.8}
+.jg-chev{grid-row:1/span 2;grid-column:2;align-self:center;font-size:1.6rem;line-height:1;transform:rotate(90deg);transition:transform .15s}
+.jobgroup.shut .jg-chev{transform:none}
+.jobgroup.shut .jg-body{display:none}
+.jg-body{padding:.5rem 0 0 .5rem;border-left:3px solid var(--line);margin-left:.4rem}
+.rush{background:var(--danger);color:#fff;border-radius:3px;padding:0 .3rem;font-size:.85em}
+.photobox{display:flex;flex-direction:column;align-items:center;gap:.5rem;border:2px dashed var(--canary-line);border-radius:8px;padding:.7rem;background:color-mix(in srgb,var(--panel) 55%,transparent)}
+.photobox.over{border-color:var(--blue)}
+.photobox .pthumb{max-width:100%;max-height:320px;border-radius:4px;cursor:zoom-in;background:#fff}
+.phint{margin:0;color:var(--muted);text-align:center;font-size:.92rem}
+.photobtns{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+.photobtn{background:var(--blue);color:var(--blue-ink);border-color:var(--blue);position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.photobtn.alt{background:var(--steel);color:var(--ink);border-color:var(--line)}
+.photobtn .pover{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;margin:0;border:0;opacity:0;cursor:pointer;font-size:100px;z-index:1}
+.vh{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:-1px!important;overflow:hidden;clip:rect(0 0 0 0);border:0!important;opacity:0}
+.pmsg{font-size:.9rem;font-weight:600;color:var(--muted)}
+.sheet .sheetphoto{display:block;width:100%;height:1.42in;object-fit:contain;margin:auto 0 0;cursor:zoom-in}
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px)}
+.lb-bar{display:flex;gap:.4rem;justify-content:flex-end;flex:none;margin-bottom:.4rem}
+.lb-bar .btn{min-height:44px;min-width:48px;padding:.3rem .8rem;font-size:1.15rem;flex:none}
+.lb-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;background:#111;border-radius:6px}
+.lb-stage img{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;max-width:none;max-height:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lightbox .lb-tip{color:#ddd;font-size:.85rem;margin:.4rem 0 0;text-align:center;flex:none}
+[hidden]{display:none!important}
+.savedbar{display:block;width:100%;text-align:left;margin-bottom:.9rem;padding:.7rem .9rem;border-radius:8px;border:1.5px solid var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--panel));color:var(--ink);font:600 1rem Barlow,Arial,sans-serif;cursor:pointer}
+.savedbar.warn{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,var(--panel))}
+.ncount{float:right;font-weight:500}
+@keyframes askflash{0%,100%{background:color-mix(in srgb,var(--danger) 30%,var(--panel));border-color:var(--danger)}50%{background:var(--panel);border-color:var(--line)}}
+@keyframes askblink{50%{opacity:.2}}
+select.ask,input.ask{animation:askflash 1s ease-in-out infinite;color:var(--danger);font-weight:800}
+.fd .ask text{fill:var(--danger)}.fd .ask .m{stroke:var(--danger)}.fd .ask .ah{fill:var(--danger)}
+.fd .ask{animation:askblink 1s steps(2,start) infinite}
+.sheet .fd .ask{animation:none}.sheet .fd .ask text{fill:#000}.sheet .fd .ask .m{stroke:#000}.sheet .fd .ask .ah{fill:#000}
+@media (prefers-reduced-motion:reduce){select.ask,input.ask,.fd .ask{animation:none}}
+.sheetov{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.65);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.sheetov-in{max-width:780px;margin:0 auto;background:var(--panel);border-radius:10px;padding:.6rem .6rem 1rem}
+.sheetov-bar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.5rem;font:700 1.15rem "Barlow Condensed",Arial,sans-serif;position:sticky;top:0;background:var(--panel);padding:.2rem 0;z-index:1}
+.sheetov-btns{display:flex;gap:.4rem}
+.sheetov-bar .btn{min-height:40px;padding:.4rem .8rem}
+.sheetov-note{margin:.6rem .2rem 0;color:var(--muted);font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translate(-50%,20px);z-index:60;max-width:min(92vw,520px);background:var(--danger);color:#fff;font-weight:700;padding:.75rem 1rem;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.ticket.needs{outline:3px solid var(--danger);outline-offset:2px}
+.pghint{margin:-.1rem 0 0;padding:.45rem .7rem;border-radius:6px;background:color-mix(in srgb,var(--blue) 12%,var(--panel));font-size:1rem;font-weight:700;color:var(--blue)}
+.askov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.askbox{background:var(--panel);color:var(--ink);border-radius:12px;padding:1.1rem 1rem 1rem;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.askbox p{margin:0 0 1rem;font-weight:600;font-size:1.05rem}
+.askbtns{display:flex;gap:.6rem;justify-content:flex-end}
+@keyframes blankflash{0%,100%{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 18%,var(--panel))}50%{border-color:var(--canary-line);background:color-mix(in srgb,var(--panel) 55%,transparent)}}
+@keyframes outlineflash{50%{stroke:var(--danger);fill:color-mix(in srgb,var(--danger) 22%,transparent)}}
+.drawing.blankask,.photobox.blankask{border:2px solid var(--danger);animation:blankflash 1s ease-in-out infinite}
+.drawing.blankask .fd .o{animation:outlineflash 1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.drawing.blankask,.photobox.blankask,.drawing.blankask .fd .o{animation:none}}
+.photobtns.nopick{display:none}
+@keyframes pastepulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 35%,transparent)}}
+.pastebox.pulse{animation:pastepulse .8s ease-in-out 3}
+.pastewrap{display:grid;width:100%}
+.pastewrap>.pastebox,.pastewrap>.pastelabel{grid-area:1/1}
+.pastelabel{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;padding:1rem 1rem;text-align:center;font-size:.95rem;line-height:1.35;color:var(--ink);pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pastelabel>b{font-size:1.05rem;color:var(--blue)}
+.pastebox{width:100%;height:100%;min-height:110px!important;color:transparent!important;border:2px dashed var(--blue);border-radius:8px;padding:.8rem .8rem;font-size:.92rem;color:var(--ink);text-align:center;background:color-mix(in srgb,var(--blue) 8%,var(--panel));min-height:64px;outline:none;caret-color:transparent;-webkit-user-select:text;user-select:text}
+.pastebox b:first-child{font-size:1.05rem;color:var(--blue)}
+.pastebox:focus{border-color:var(--blue);color:var(--ink)}
+.photoorder{margin:.4rem 0 1rem}
+#photoOrderBtn .pastebox{border:2px solid var(--blue);border-radius:10px;background:color-mix(in srgb,var(--blue) 10%,var(--panel));min-height:96px!important;cursor:pointer}
+#photoOrderBtn .pastelabel{flex-direction:row;justify-content:flex-start;text-align:left;gap:.8rem;padding:.9rem 1rem}
+#photoOrderBtn .pastelabel small{display:block;font-size:.88rem;color:var(--muted);margin-top:.1rem}
+.photoorder .po-ico{font-size:2rem;line-height:1}
+.photoorder .po-label>span>b{display:block;font:700 1.25rem "Barlow Condensed",Arial,sans-serif;color:var(--blue)}
+@media (max-width:420px){.bar{gap:.3rem;padding:.35rem .45rem}.bar h1{font-size:1rem}.tabs{gap:.1rem}.tabs button{padding:.15rem .35rem;font-size:.9rem}}
+/* title centered between the two tabs */
+.bar{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
+.bar h1{grid-column:2;grid-row:1;text-align:center}
+.bar .tabs{display:contents}
+#tabNew{grid-column:1;grid-row:1;justify-self:start}
+#tabQueue{grid-column:3;grid-row:1;justify-self:end}
+.createbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;margin:0 0 .8rem;padding:1rem 3rem 1rem 1rem;border:none;border-radius:10px;background:var(--blue);color:var(--blue-ink);font:700 1.4rem "Barlow Condensed",Arial,sans-serif;cursor:pointer;min-height:60px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.createbtn .chev{position:absolute;right:1.2rem;top:50%;width:14px;height:14px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:translateY(-50%) rotate(-45deg);transition:transform .2s}
+.createbtn.open .chev{transform:translateY(-70%) rotate(45deg)}
+.createbtn.open{border-radius:10px 10px 4px 4px}
+.createbtn span{font-size:1.6rem;line-height:1}
+.pgnum{background:color-mix(in srgb,var(--blue) 10%,var(--panel))!important;border-color:var(--blue)!important;color:var(--blue);font-weight:800;font-size:1.1rem;text-align:center;cursor:default}
+body[data-bg="grid"]{background-image:linear-gradient(color-mix(in srgb,var(--blue) 14%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--blue) 14%,transparent) 1px,transparent 1px),linear-gradient(color-mix(in srgb,var(--blue) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--blue) 7%,transparent) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px;background-attachment:fixed}
+body[data-bg="plate"]{background-color:var(--steel);background-image:linear-gradient(135deg,transparent 42%,rgba(255,255,255,.35) 45%,rgba(0,0,0,.12) 55%,transparent 58%),linear-gradient(45deg,transparent 42%,rgba(255,255,255,.35) 45%,rgba(0,0,0,.12) 55%,transparent 58%);background-size:26px 26px;background-position:0 0,13px 13px;background-attachment:fixed}
+body[data-bg="metal"]{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.05) 1px 3px,rgba(255,255,255,.03) 3px 4px),linear-gradient(180deg,color-mix(in srgb,var(--steel) 85%,#fff),var(--steel));background-attachment:fixed}
+body[data-bg="photo"]{background-image:linear-gradient(color-mix(in srgb,var(--bg) 25%,transparent),color-mix(in srgb,var(--bg) 25%,transparent)),var(--bgimg);background-size:cover;background-position:center;background-attachment:fixed}
+.bgset{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line);display:grid;gap:.6rem}
+.bglab{color:var(--muted);font-weight:600;font-size:.9rem}
+.bgopts{display:flex;flex-wrap:wrap;gap:.4rem}
+.bgopts button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:.35rem .8rem;min-height:40px;font:600 .9rem Barlow,Arial,sans-serif;cursor:pointer}
+.bgopts button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bgrow{display:flex;gap:.5rem;flex-wrap:wrap}
+.bgnote{margin:0;color:var(--muted);font-size:.82rem}
+.bgpaste .pastebox{min-height:80px!important}
+/* job folders: see-through gray so the background shows through */
+.jg-head{background:rgba(0,105,148,.55)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff!important;border:1px solid rgba(255,255,255,.25);text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.jg-head .jg-meta{opacity:.95}
+header,body::before{background:rgba(0,105,148,.55)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+header{color:#fff;border-bottom:1px solid rgba(255,255,255,.25);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+header .tabs button{color:#fff;opacity:1!important}
+#filters{justify-content:center;flex-wrap:wrap;overflow:visible;gap:.35rem}
+#filters button{padding:.3rem .75rem}
+.qwrap{position:relative}
+#qsearch{padding-left:2.8rem!important;padding-right:2.8rem!important}
+#qsearch::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.qchev,.qclear{position:absolute;top:0;height:calc(100% - .6rem);width:2.6rem;border:none;background:none;color:#fff;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center;padding:0}
+.qchev{right:.15rem}
+.qclear{left:.15rem;font:700 1.5rem Arial,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.qchev i{width:12px;height:12px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .2s;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.qwrap.open .qchev i{transform:translateY(-3px) rotate(45deg)}
+.qsuggest{position:absolute;left:0;right:0;top:calc(100% - .45rem);z-index:20;max-height:55vh;overflow:auto;background:var(--panel);border:1px solid rgba(225,232,238,.85);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:.3rem}
+.qs-head{font:700 .8rem Barlow,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:.35rem .6rem .2rem}
+.qsuggest button{display:block;width:100%;text-align:left;background:none;border:none;border-radius:8px;padding:.55rem .6rem;min-height:48px;cursor:pointer;color:var(--ink);font:inherit}
+.qsuggest button:hover,.qsuggest button:focus{background:color-mix(in srgb,var(--blue) 14%,var(--panel))}
+.qsuggest b{display:block;font:700 1.1rem "Barlow Condensed",Arial,sans-serif}
+.qsuggest span{font-size:.85rem;color:var(--muted)}
+/* brighter fine outline on all the see-through blue boxes */
+body .jg-head,body .createbtn,body #qsearch,body #queue .empty,body #filters button[aria-pressed="true"]{border:1px solid rgba(225,232,238,.85)!important}
+#queue .empty{font-size:1.25rem;font-weight:700;color:#fff;background:rgba(0,105,148,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.35);border-radius:10px;text-shadow:0 1px 3px rgba(0,0,0,.85);padding:1.6rem 1rem}
+#filters button[aria-pressed="true"]{background:rgba(0,105,148,.55)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff!important;border-color:rgba(255,255,255,.45)!important;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+@media (max-width:385px){#filters{gap:.25rem}#filters button{padding:.3rem .5rem;font-size:.88rem}}
+#qsearch{background:rgba(0,105,148,.55)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#qsearch::placeholder{color:#fff;opacity:1;font-weight:700}
+#qsearch{font-weight:700;font-size:1.05rem;text-shadow:0 1px 3px rgba(0,0,0,.9)!important;position:relative;z-index:2;text-align:center}
+#qsearch:focus{outline-color:#fff}
+header .tabs button[aria-selected="true"]{border-color:#fff}
+.createbtn{background:rgba(0,105,148,.55)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.looknote{margin:1.2rem 0 0;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+#printArea{display:none}
+.pchk{width:22px;height:22px;min-height:22px}
+.signoff{margin-top:.6rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.signoff>div{min-width:0}
+.ticket-top small{font-weight:500;color:var(--muted)}
+@page{size:letter;margin:.4in}
+@media print{
+  :root{padding:0}
+  body{background:#fff;color:#000}
+  body::before,header,main,.toast,.askov,.sheetov,.lightbox{display:none!important}
+  #printArea{display:block}
+}
+@media (prefers-reduced-motion:no-preference){.ticket{animation:drop .18s ease-out}@keyframes drop{from{transform:translateY(-6px);opacity:0}}}
+
+.sessionbar{max-width:760px;margin:0 auto;padding:.45rem .75rem .55rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem;color:#fff;font-weight:600;font-size:.92rem;border-top:1px solid rgba(255,255,255,.22)}
+.sessionbar button{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.75);border-radius:6px;min-height:36px;padding:.15rem .7rem;font:600 .95rem Barlow,Arial,sans-serif;cursor:pointer}
+body:not([data-role="owner"]) .owner-only{display:none!important}
+.signoff input:disabled{opacity:.8}
+.nameov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.namebox{background:var(--panel);color:var(--ink);border-radius:12px;padding:1.1rem 1rem 1rem;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.namebox p{margin:0 0 .8rem;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>BIAC Fab Orders</h1>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tabNew" aria-selected="true">New order</button>
+    <button role="tab" id="tabQueue" aria-selected="false">Shop queue<span class="count" id="openCount" hidden></span></button>
+  </nav>
+</div>
+  <div class="sessionbar"><span id="roleLabel">Signed in</span><button type="button" id="signOutBtn">Sign out</button></div>
+</header>
+
+<main>
+  <section class="view" id="viewNew">
+    <button type="button" class="createbtn open" id="closeNewBtn" aria-expanded="true"><span aria-hidden="true">＋</span> <span id="closeNewLabel">Create new fab order</span><i class="chev" aria-hidden="true"></i></button>
+    <button type="button" class="savedbar" id="savedBar">Loading your saved orders…</button>
+    <div class="editbar" id="editBar" hidden><span>Editing order <b id="editCode"></b></span><button type="button" class="btn" id="cancelEdit">Cancel edit</button></div>
+    <div class="job">
+      <h2>Job</h2>
+      <div class="grid">
+        <div class="full"><label for="jobName">Job name</label><input id="jobName" autocomplete="off" list="jobList" placeholder="Start typing — existing jobs pop up"><datalist id="jobList"></datalist></div>
+        <div class="full"><label for="orderNotes">Instructions <span id="notesCount" class="ncount">0/30</span></label><input id="orderNotes" maxlength="30" autocomplete="off" placeholder="Short note for the shop"></div>
+        <div><label for="jobNum">Job #</label><input id="jobNum" autocomplete="off"></div>
+        <div><label for="pgNum">Page #</label><input id="pgNum" class="pgnum" readonly tabindex="-1" placeholder="—" aria-describedby="pgHint"></div>
+        <p class="full pghint" id="pgHint" hidden></p>
+        <div><label for="reqBy">Ordered by</label><input id="reqBy" autocomplete="name"></div>
+        <div><label for="needBy">Needed by</label><input id="needBy" type="date"></div>
+        <div><label for="priority">Priority</label><select id="priority"><option>Normal</option><option>Rush</option></select></div>
+      </div>
+    </div>
+
+    <div class="items-head"><h2>Add a fitting</h2><span id="itemCount">0 pieces</span></div>
+    <div class="photoorder pastewrap" id="photoOrderBtn"><div class="pastebox po-edit" contenteditable="true" data-popaste inputmode="none" role="button" aria-label="Photo or sketch fab order. Tap to start, or press and hold and tap Paste to add a photo."></div><div class="pastelabel po-label" aria-hidden="true"><span class="po-ico">📷</span><span><b>Photo / sketch fab order</b><small>Tap to start one, or press and hold here and tap <b>Paste</b> to drop in a photo of a filled-out fab order. It gets its own number.</small></span></div></div>
+    <p class="sub">Shop template F1–F18</p>
+    <div class="picker fpick" id="fpicker"></div>
+    <p class="sub">Other pieces</p>
+    <div class="picker" id="picker"></div>
+    <div id="items"></div>
+
+
+    <div class="actions">
+      <button class="btn primary" id="sendBtn">Save and send to shop</button>
+      <button class="btn" id="previewBtn">Preview fab order</button>
+      <button class="btn" id="printNewBtn">Print sheet</button>
+      <button class="btn" id="pdfNewBtn">Save PDF</button>
+      <button class="btn" id="clearBtn">Clear</button>
+    </div>
+    <p class="msg" id="formMsg" role="status"></p>
+    <p class="looknote" id="lookNote" hidden>🔒 The app’s colors and background are set by the owner.</p>
+    <div class="tcolor" id="tcolor" hidden><span>Ticket color</span>
+      <button type="button" data-tc="canary" aria-label="Canary yellow"></button>
+      <button type="button" data-tc="white" aria-label="White"></button>
+      <button type="button" data-tc="gray" aria-label="Gray"></button>
+      <button type="button" data-tc="blue" aria-label="Blue"></button>
+      <button type="button" data-tc="green" aria-label="Green"></button>
+      <button type="button" data-tc="tan" aria-label="Tan"></button>
+    </div>
+    <div class="bgset" id="bgset" hidden><span class="bglab">Background</span>
+      <div class="bgopts"><button type="button" data-bg="none">Plain</button><button type="button" data-bg="grid">Blueprint</button><button type="button" data-bg="plate">Diamond plate</button><button type="button" data-bg="metal">Sheet metal</button><button type="button" data-bg="photo" id="bgPhotoBtn" hidden>My photo</button></div>
+      <div class="pastewrap bgpaste"><div class="pastebox" contenteditable="true" data-bgpaste inputmode="none" role="textbox" aria-label="Paste a background photo"></div><div class="pastelabel" aria-hidden="true"><b>🖼️ Use your own photo</b><span>Copy a photo (like your hometown), then press and hold here and tap <b>Paste</b>.</span></div></div>
+      <div class="bgrow"><span class="btn photobtn alt">Choose photo<input type="file" accept="image/*" class="pover" id="bgFile" aria-label="Choose a background photo"></span><button type="button" class="btn" id="bgRemove" hidden>Remove photo</button></div>
+      <p class="bgnote">Only you can see and change these. They stay the way you set them on your phone or computer.</p>
+    </div>
+  </section>
+
+  <section class="view" id="viewQueue" hidden>
+    <button type="button" class="createbtn" id="createBtn" aria-expanded="false"><span aria-hidden="true">＋</span> Create new fab order<i class="chev" aria-hidden="true"></i></button>
+    <div class="qwrap"><input type="search" id="qsearch" class="qsearch" placeholder="Search job name, job #, or order #" aria-label="Search orders" autocomplete="off" aria-controls="qsuggest" aria-expanded="false"><div id="qsuggest" class="qsuggest" role="listbox" hidden></div><button type="button" class="qclear" id="qClear" aria-label="Clear search" hidden>×</button><button type="button" class="qchev" id="qChev" aria-label="Show past jobs" aria-expanded="false"><i aria-hidden="true"></i></button></div>
+    <div class="filters" id="filters">
+      <button data-f="open" aria-pressed="false">Open</button>
+      <button data-f="new" aria-pressed="false">New</button>
+      <button data-f="in-progress" aria-pressed="false">In progress</button>
+      <button data-f="done" aria-pressed="false">Done</button>
+      <button data-f="all" aria-pressed="true">All</button>
+    </div>
+    <div id="queue"><p class="empty">Connecting to the shop queue…</p></div>
+  </section>
+</main>
+
+<div id="printArea"></div>
+
+<script>
+const TYPES = {
+  elbow:{label:"Elbow",icon:'<path d="M4 24V14a10 10 0 0 1 10-10h18"/><path d="M12 24V15a3 3 0 0 1 3-3h17"/>',fields:[
+    {k:"size",t:"size",l:"Size"},
+    {k:"angle",t:"select",l:"Angle",o:["90°","45°","30°","22.5°","Other"]},
+    {k:"throat",t:"select",l:"Throat",o:["Radius","Square w/ vanes","Square"]},
+    {k:"throatDim",t:"num",l:"Throat (in)",when:f=>f.angle==="90°"}]},
+  transition:{label:"Transition",icon:'<path d="M4 6l10 5v6L4 22z"/><path d="M14 11h18M14 17h18"/>',fields:[
+    {k:"from",t:"size",l:"From"},
+    {k:"to",t:"size",l:"To"},
+    {k:"length",t:"num",l:"Length (in)"},
+    {k:"style",t:"select",l:"Style",o:["Concentric","Flat top","Flat bottom","Flat side","Flat top & side"]}]},
+  offset:{label:"Offset",icon:'<path d="M2 6h10l10 12h12M2 12h7l10 12h15"/>',fields:[
+    {k:"size",t:"size",l:"Size"},
+    {k:"offset",t:"num",l:"Offset (in)"},
+    {k:"length",t:"num",l:"Length (in)"},
+    {k:"dir",t:"select",l:"Direction",o:["Up/down","Left/right","Both"]}]},
+  plenum:{label:"Plenum / box",icon:'<path d="M6 8h20v16H6zM6 8l6-5h20l-6 5M32 3v16l-6 5"/>',fields:[
+    {k:"w",t:"num",l:"Width (in)"},{k:"h",t:"num",l:"Height (in)"},{k:"d",t:"num",l:"Depth (in)"},
+    {k:"openings",t:"text",l:"Openings / takeoffs",full:true,ph:"2× 8\" round on top, 1× 14×8 side"}]},
+  straight:{label:"Straight duct",icon:'<path d="M2 9h32M2 19h32M8 9v10M28 9v10"/>',fields:[
+    {k:"size",t:"size",l:"Size"},
+    {k:"joint",t:"select",l:"Joint length",o:["5 ft","4 ft","Other"]},
+    {k:"seam",t:"select",l:"Seam",o:["Pittsburgh","Snaplock","Button punch","Spiral (round)"]}]},
+  other:{label:"Other",icon:'<circle cx="18" cy="14" r="9"/><path d="M15 11a3 3 0 1 1 3 3v2M18 19v.5"/>',fields:[
+    {k:"desc",t:"text",l:"Describe it",full:true,ph:"Return air can, boot, end cap…"}]},
+  photo:{label:"Photo / sketch",icon:'<path d="M4 9h6l2-4h12l2 4h6v16H4z"/><circle cx="18" cy="16" r="5"/>',fields:[
+    {k:"desc",t:"text",l:"What is it?",full:true,ph:"Field sketch, transition off unit 2…"}]}
+};
+const EDIM=["TU","TD","BU","BD"];
+/* fittings that need an elevation when the height changes from End 1 to End 2 */
+const ELEV_ASK=new Set(["f4","f6","f7","f8","f9","f10","f11","f12","f13","f14","f18"]);
+const parseIn=v=>{const m=String(v||"").trim().match(/^(\d+(?:\.\d+)?)?(?:\s*(\d+)\/(\d+))?$/);if(!m||(!m[1]&&!m[2]))return NaN;return(+m[1]||0)+(m[2]?m[2]/m[3]:0)};
+const hDiff=f=>{const a=parseIn(f.e1&&f.e1.h),b=parseIn(f.e2&&f.e2.h);return !isNaN(a)&&!isNaN(b)&&a!==b};
+const needElev=it=>ELEV_ASK.has(it.type)&&!(it.f&&it.f.elev)&&hDiff(it.f||{});
+const elevTxt=f=>f.elev?(f.elev+(f.elevDim&&EDIM.includes(f.elev)?` ${f.elevDim}"`:"")):"";
+/* Shop template fittings (rectangular), labeled like the ShopData template */
+(()=>{
+  const E1={k:"e1",t:"size",l:"End 1",s:"E1"},E2={k:"e2",t:"size",l:"End 2",s:"E2"},E3={k:"e3",t:"size",l:"End 3",s:"E3"};
+  const ST1={k:"st1",t:"num",l:"ST 1 (in)",s:"ST1"},ST2={k:"st2",t:"num",l:"ST 2 (in)",s:"ST2"},ST3={k:"st3",t:"num",l:"ST 3 (in)",s:"ST3"};
+  const LEN={k:"len",t:"num",l:"Length (in)",s:"L"},OFF={k:"off",t:"num",l:"Offset (in)",s:"OFF"},RAD={k:"r",t:"num",l:"Radius R (in)",s:"R"};
+  const THR={k:"thr",t:"num",l:"Throat (in)",s:"Throat"},HEEL={k:"heel",t:"num",l:"Heel (in)",s:"Heel"};
+  const ELEV={k:"elev",t:"select",l:"Elevation",s:"Elev",o:[["","—"],["TU","TU"],["TD","TD"],["TF","TF"],["BU","BU"],["BD","BD"],["BF","BF"],["C","C"]]};
+  const ANG={k:"ang",t:"select",l:"Angle",s:"",o:["90°","60°","45°","30°","Other"]};
+  const SIDE={k:"side",t:"select",l:"Straight side",s:"St. side",o:["Left","Right"]};
+  const F={
+    f1:["Square elbow",'<path d="M4 26V4h28v10H14v12z"/>',[{...E1,rect:1},{...E2,rect:1},{k:"st1",t:"num",l:"Throat 1 (in)",s:"Throat 1"},{k:"st2",t:"num",l:"Throat 2 (in)",s:"Throat 2"},{k:"tv",t:"select",l:"Turning vanes",s:"",o:[["","—"],["TV","TV"],["No TV","No TV"]]}]],
+    f2:["Radius heel elbow",'<path d="M4 26v-8A14 14 0 0 1 18 4h14v10H14v12z"/>',[{...E1,rect:1},{...E2,rect:1},{k:"st1",t:"num",l:"Throat 1 (in)",s:"Throat 1"},{k:"st2",t:"num",l:"Throat 2 (in)",s:"Throat 2"}]],
+    f3:["Less than 90°, elbow",'<path d="M13.4 25.8H30.6V10.9L19 .4L6.9 11.5L13.4 17.4Z"/>',[{...E1,rect:1},{...E2,rect:1},{k:"deg",t:"num",l:"Degrees",s:"Angle",u:"°"},{k:"st1",t:"num",l:"Throat 1 (in)",s:"Throat 1"},{k:"st2",t:"num",l:"Throat 2 (in)",s:"Throat 2"}]],
+    f4:["Radius elbow",'<path d="M4 26v-8A14 14 0 0 1 18 4h14v10H20a6 6 0 0 0-6 6v6z"/>',[{...E1,rect:1},{...E2,rect:1},{k:"tr",t:"num",l:"Throat radius (in)",s:"Throat R"},{...ANG,o:[["","—"],["90°","90°"],["60°","60°"],["45°","45°"],["30°","30°"],["Other","Other"]]},{...ELEV,t:"elev"}]],
+    f5:["Tee",'<path d="M2 26V15h12V4h8v11h12v11z"/>',[{...E1,rect:1},{...E2,rect:1},{...E3,rect:1},ST1,ST2,ST3,{k:"tv1",t:"select",l:"Vanes End 1",s:"End 1",o:[["","—"],["TV","TV"],["No TV","No TV"]]},{k:"tv2",t:"select",l:"Vanes End 2",s:"End 2",o:[["","—"],["TV","TV"],["No TV","No TV"]]}]],
+    f6:["OG offset",'<path d="M4 26v-6c0-8 14-6 14-14V2h12v4c0 8-14 6-14 14v6z"/>',[{...E1,rect:1},{...E2,rect:1},LEN,OFF,{...ELEV,t:"elev"}]],
+    f7:["Offset, both sides curved",'<path d="M4 26v-6c0-8 14-6 14-14V2h12v4c0 8-14 6-14 14v6z"/>',[{...E1,rect:1},{...E2,rect:1},LEN,OFF,{...ELEV,t:"elev"}]],
+    f8:["Offset, left hand",'<path d="M32 26v-6c0-8-14-6-14-14V2H6v4c0 8 14 6 14 14v6z"/>',[{...E1,rect:1},{...E2,rect:1},LEN,OFF,{...ELEV,t:"elev"}]],
+    f9:["Transition w/ offset",'<path d="M14 26L4 4h18l10 22z"/>',[{...E1,rect:1},{...E2,rect:1},LEN,OFF,{...ELEV,t:"elev"}]],
+    f10:["Transition, straight side right",'<path d="M32 26V4H14L4 26z"/>',[{...E1,rect:1},{...E2,rect:1},LEN,{...ELEV,t:"elev"}]],
+    f11:["Transition",'<path d="M4 26V4h18l10 22z"/>',[{...E1,rect:1},{...E2,rect:1},LEN,{...ELEV,t:"elev"}]],
+    f12:["Taper (centered)",'<path d="M4 26l8-22h12l8 22z"/><path d="M20.5 9.5a3.5 3.5 0 1 0 0 5M17 7v10h4"/>',[{...E1,rect:1},{...E2,rect:1},LEN,{...ELEV,t:"elev"}]],
+    f13:["Transition, offset",'<path d="M8 26L2 4h18l12 22z"/>',[{...E1,rect:1},{...E2,rect:1},LEN,OFF,{...ELEV,t:"elev"}]],
+    f14:["Offset transition",'<path d="M4 26L20 4h12v22z"/>',[E1,E2,LEN,OFF,ELEV]],
+    f15:["Radius tap",'<path d="M2 26h32M8 26v-8A12 12 0 0 1 20 6h10v20"/>',[E1,RAD,LEN]],
+    f16:["Angle tap",'<path d="M2 26h32M6 26l10-14V5h14v21"/>',[E1,LEN]],
+    f17:["Straight tap",'<path d="M2 26h32M9 26V6h18v20"/>',[E1,LEN]],
+    f18:["Angled transition",'<path d="M4 26L13 4h13l6 22z"/>',[{...E1,rect:1},{...E2,rect:1},LEN,OFF,ELEV]]
+  };
+  const merged={};
+  Object.entries(F).forEach(([k,[name,icon,fields]])=>{merged[k]={label:`${k.toUpperCase()} ${name}`,num:k.toUpperCase(),name,icon,fields,tpl:true}});
+  Object.assign(merged,TYPES);Object.keys(TYPES).forEach(k=>delete TYPES[k]);Object.assign(TYPES,merged);
+})();
+/* elbows where the height must match on both ends (only the width can change for a transition) */
+["f1","f2","f3"].forEach(k=>{if(TYPES[k])TYPES[k].hlink=true});
+const GAUGES=["","26 ga","24 ga","22 ga","20 ga","18 ga","16 ga","28 ga","30 ga"];
+const SL_OPTS=[["","—"],["None","None"],['1/2"','1/2"'],['1"','1"'],['1-1/2"','1-1/2"'],['2"','2"']];
+const STATUS={"new":"New","in-progress":"In progress","done":"Done"};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let assets=null;
+let items=[]; let orders=[]; let editingId=null, editingCode=""; let myName=""; let queuePending=false;
+const LET="ABCDEFGH";
+const SHEET_CSS=`.sheet{font:10pt "Times New Roman",Times,serif;color:#000;background:#fff;width:7.6in;margin:0 auto;break-after:page;page-break-after:always}
+.sheet:last-child{break-after:auto;page-break-after:auto}
+.sheet h1{text-align:center;font:700 15pt "Times New Roman",Times,serif;margin:0 0 2pt}
+.sheet .hdr{width:100%;border-collapse:collapse;border:1px solid #000}
+.sheet .hdr td{border-bottom:1px solid #000;padding:2pt 4pt;vertical-align:top;font:10pt Arial,sans-serif}
+.sheet .hdr b{font:700 8pt "Times New Roman",serif;margin-right:4pt}
+.sheet .hdr td:first-child b{font-size:11pt}
+.sheet .boxes{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,2.2in);grid-auto-flow:column;border:1px solid #000;border-top:none}
+.sheet .box{display:grid;grid-template-columns:.75in 1fr;height:2.2in;border-bottom:1px solid #000}
+.sheet .box:nth-child(-n+4){border-right:1px solid #000}
+.sheet .box:nth-child(4n){border-bottom:none}
+.sheet .lc{display:flex;flex-direction:column;border-right:1px solid #000}
+.sheet .lc>div{border-bottom:1px solid #000;padding:1pt 3pt;font:700 7pt "Times New Roman",serif;min-height:.2in}
+.sheet .lc .letter{font-size:12pt;line-height:1.15;height:.23in;min-height:0;overflow:hidden}
+.sheet .lc .val{display:block;font:600 9pt Arial,sans-serif}
+.sheet .lc .qs{display:flex;align-items:center;gap:3pt;font-size:8.5pt;min-height:.27in}
+.sheet .lc .qs .val{display:inline;font:700 11pt Arial,sans-serif;white-space:nowrap}
+.sheet .lc .sp{flex:1;border-bottom:none}
+.sheet .lc .mark{border-bottom:none;flex:1;padding-top:3pt;overflow-wrap:anywhere}
+.sheet .rc{position:relative;padding:4pt 6pt;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.sheet .phead{display:flex;align-items:stretch;border-bottom:1px solid #000;margin:-4pt -6pt 3pt;height:.23in;flex:none}
+.sheet .phead .ptype{flex:1;min-width:0;margin:0;padding:2pt 6pt;font:700 10pt Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .chkd{flex:none;width:.55in;border-left:1px solid #000;font:6pt "Times New Roman",serif;padding:1pt 3pt;position:relative}
+.sheet .chkd b{position:absolute;right:4pt;bottom:0;font:700 11pt Arial,sans-serif}
+.sheet .pdet{font:10pt Arial,sans-serif;margin-top:2pt}
+.sheet .pnote{font:italic 9pt Arial,sans-serif;margin-top:3pt}
+.sheet svg{width:.9in;height:.7in;stroke:#000;fill:none;stroke-width:1.5;margin-top:4pt}
+.sheet .fd{display:block;width:100%;height:1.42in;flex:none;margin:auto 0 0;stroke:none}
+.sheet .fd .o{fill:none;stroke:#000;stroke-width:1.4;stroke-linejoin:round}
+.sheet .fd .d,.sheet .fd .m{stroke:#000;stroke-width:.7;fill:none}
+.sheet .fd .x{stroke:#000;stroke-width:.6;stroke-dasharray:3 2;fill:none}
+.sheet .fd text{font:600 11px Arial,sans-serif;fill:#000;stroke:#fff;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+.sheet .fd .ah{fill:#000;stroke:none}
+.sheet .fd text.endlab{font-size:9px;font-weight:700;fill:#555}
+.sheet .fd text.tb{font-weight:800;font-size:12px;fill:#000}
+.sheet .fd text.warn{fill:#000;font-size:10px}
+.sheet .fd .cl{fill:none;stroke:#000;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sheet .fd text.ph{fill:#999}
+.sheet .pdet{font-size:9pt}
+.sheet .photopage{border:1px solid #000;border-top:none;height:8.8in;display:flex;flex-direction:column;padding:6pt}
+.sheet .photopage .pcap{font:700 11pt Arial,sans-serif;margin-bottom:4pt;order:-1}
+.sheet .photopage .sheetphoto.big{flex:1 1 0;min-height:0;width:100%;height:auto;object-fit:contain}`;
+document.head.insertAdjacentHTML("beforeend",`<style>${SHEET_CSS}</style>`); let filter="all"; let db=null; let userId=null; let downloads=null;
+
+/* ---------- local draft (per device) ---------- */
+function saveDraft(){try{localStorage.setItem("fabDraft",JSON.stringify({items,job:$("#jobName").value,jobNum:$("#jobNum").value,by:$("#reqBy").value,need:$("#needBy").value,pri:$("#priority").value,notes:$("#orderNotes").value,editingId,editingCode}))}catch(e){}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem("fabDraft")||"null");if(!d)return;editingId=d.editingId||null;editingCode=d.editingCode||"";items=Array.isArray(d.items)?d.items.map(normalizeItem):[];$("#jobName").value=d.job||"";$("#jobNum").value=d.jobNum||"";$("#reqBy").value=d.by||"";$("#needBy").value=d.need||"";$("#priority").value=d.pri||"Normal";$("#orderNotes").value=d.notes||""}catch(e){}}
+
+/* ---------- size formatting ---------- */
+function fmtSize(s){if(!s)return"";if(s.shape==="round")return s.d?`Ø${s.d}"`:"";return(s.w||s.h)?`${s.w?s.w+'"':"?"}${s.wc?" "+s.wc:""} × ${s.h?s.h+'"':"?"}${s.hc?" "+s.hc:""}`:""}
+function describe(it){
+  const f=it.f||{};const p=[];
+  switch(it.type){
+    case"elbow":p.push(fmtSize(f.size),f.angle,f.throat&&f.throat!=="Radius"?f.throat:"",f.angle==="90°"&&f.throatDim?`${f.throatDim}" throat`:"");break;
+    case"transition":p.push(`${fmtSize(f.from)||"?"} → ${fmtSize(f.to)||"?"}`,f.length?`${f.length}" long`:"",f.style);break;
+    case"offset":p.push(fmtSize(f.size),f.offset?`${f.offset}" offset`:"",f.length?`${f.length}" long`:"",f.dir);break;
+    case"plenum":p.push((f.w||f.h||f.d)?`${f.w||"?"}×${f.h||"?"}×${f.d||"?"}`:"",f.openings);break;
+    case"straight":p.push(fmtSize(f.size),f.joint&&`${f.joint} joints`,f.seam);break;
+    case"other":p.push(f.desc);break;
+    default:(TYPES[it.type]?.fields||[]).forEach(fd=>{if(fd.k==="elevDim")return;const v=fd.k==="elev"?elevTxt(f):f[fd.k];if(fd.t==="size"){const z=fmtSize(v);if(z)p.push(`${fd.s} ${z}`)}else if(v){p.push(fd.t==="num"?`${fd.s}${/^Throat\b/.test(fd.s)?" - ":" "}${v}${fd.u??'"'}`:(fd.s?`${fd.s} ${v}`:v))}});
+  }
+  return p.filter(Boolean).join(", ");
+}
+
+
+/* ---------- dimensioned shop drawings ---------- */
+const DRAW=(()=>{
+  const N=(f,k,ph)=>{const v=f[k];if(v&&typeof v==="object"){const z=fmtSize(v);return z?{t:z,e:1}:{t:ph,p:1,e:1}}return(v!==undefined&&v!=="")?{t:`${ph} ${v}"`}:{t:ph,p:1}};
+  const SL=(lab,v,inch)=>{const sp=/^Throat\b/.test(lab)?" - ":" ";return v?{t:`${lab}${sp}${v}${inch?'"':""}`}:{t:`${lab}${sp}?`,p:1}};
+  const txt=(x,y,lab,a="middle",split)=>{const parts=split&&lab.t.includes(" × ")?lab.t.split(" × ").map((q,i,arr)=>i<arr.length-1?q+" ×":q):[lab.t];
+    return `<text x="${x}" y="${y}" text-anchor="${a}"${lab.p?' class="ph"':""}>${parts.map((q,i)=>`<tspan x="${x}" dy="${i?12:0}">${esc(q)}</tspan>`).join("")}</text>`};
+  const tk=(x,y)=>`M${x-3} ${y+3}L${x+3} ${y-3}`;
+  const dH=(x1,x2,y,lab,ty)=>lab.e?txt((x1+x2)/2,(ty??y-4)>y?y+2:y+3,lab):`<path class="d" d="M${x1} ${y}H${x2}${tk(x1,y)}${tk(x2,y)}"/>`+txt((x1+x2)/2,ty??y-4,lab);
+  const dV=(x,y1,y2,lab,side=1,split)=>{const two=split&&lab.t.includes(" × ");if(lab.e)return txt(x-side*6,(y1+y2)/2+4-(two?6:0),lab,side>0?"start":"end",split);return `<path class="d" d="M${x} ${y1}V${y2}${tk(x,y1)}${tk(x,y2)}"/>`+txt(x+side*5,(y1+y2)/2+4-(two?6:0),lab,side>0?"start":"end",split)};
+  const X=d=>`<path class="x" d="${d}"/>`, O=d=>`<path class="o" d="${d}"/>`, M=d=>`<path class="m" d="${d}"/>`;
+  const stack=(items,x=296,a="end")=>items.map((l,i)=>txt(x,13+i*13,l,a)).join("");
+  const T=(x,y,lab,a="start")=>txt(x,y,lab,a);
+
+  /* elevation label with an arrow pointing up the page */
+  /* vertical dimension with its label turned to run along the line (turn the page to read it) */
+  const dVr=(x,y1,y2,lab)=>{const ym=(y1+y2)/2,tx=lab.e?x+2:x+13;return `${lab.e?"":`<path class="d" d="M${x} ${y1}V${y2}${tk(x,y1)}${tk(x,y2)}"/>`}<text x="${tx}" y="${ym}" text-anchor="middle" transform="rotate(-90 ${tx} ${ym})"${lab.p?' class="ph"':""}>${esc(lab.t)}</text>`};
+  /* transition elbow tag: shows when End 1 and End 2 widths differ; warns if heights differ */
+  const transTag=(f,x=119,y=10,noH)=>{const nm=v=>{const m=String(v||"").trim().match(/^(\d+(?:\.\d+)?)?(?:\s*(\d+)\/(\d+))?$/);if(!m||(!m[1]&&!m[2]))return NaN;return(+m[1]||0)+(m[2]?m[2]/m[3]:0)};
+    const w1=nm(f.e1&&f.e1.w),w2=nm(f.e2&&f.e2.w),h1=nm(f.e1&&f.e1.h),h2=nm(f.e2&&f.e2.h);
+    const trans=!isNaN(w1)&&!isNaN(w2)&&w1!==w2,hBad=!noH&&!isNaN(h1)&&!isNaN(h2)&&h1!==h2;
+    return (trans?`<text x="${x}" y="${y}" text-anchor="middle" class="tb">TRANSITION ELBOW</text>`:"")+(hBad?`<text x="${x}" y="${trans?y-14:y}" text-anchor="middle" class="warn">Check heights: End 1 and End 2 don’t match</text>`:"")};
+  /* centerline symbol: a C with an L drawn through it */
+  const clMark=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path class="cl" d="M4.6 -4.6A6.5 6.5 0 1 0 4.6 4.6M0 -10V8H7"/></g>`;
+  const elevMark=(x,y,f,rot=0)=>{const lab=SL("Elev",elevTxt(f));x=+(+x).toFixed(1);
+    let arrow=`<path class="m" d="M${x} ${y-12}V${y-30}"/><path class="ah" d="M${x-4} ${y-23}L${x} ${y-32}L${x+4} ${y-23}Z"/>`;
+    if(rot)arrow=`<g transform="rotate(${rot} ${x} ${y-14})">${arrow}</g>`;
+    if(!f.elev)return f.__ask?`<g class="ask">${arrow}<text x="${x}" y="${y}" text-anchor="middle">Elev ?</text></g>`:"";
+    return arrow+txt(x,y,lab)};
+  /* elbows: End 1 at bottom, End 2 on the right */
+  const ELB={sq:"M60 140V22H230V82H130V140Z",rad:"M60 140V77A55 55 0 0 1 115 22H230V82H130V140Z",
+    angT:"M60 140V22H230V82H148L130 100V140Z",angH:"M60 140V65L103 22H230V82H130V140Z"};
+  const elbow=(path,e1,e2,f,extra="")=>O(path)
+    +dH(60,130,150,e1,163)+dV(242,22,82,e2,1,true)
+    +(f?M("M124 115H136")+dV(144,115,140,SL("ST1",f.st1,1))+M("M200 76V88")+dH(200,230,96,SL("ST2",f.st2,1),108):"")+extra;
+
+  /* trapezoid transitions: End 1 at bottom (y140), End 2 on top (y32) */
+  const trap=(f,bx1,bx2,tx1,tx2,o={})=>{
+    const e1=o.e1||N(f,"e1","End 1"),e2=o.e2||N(f,"e2","End 2"),mx=Math.max(bx2,tx2);
+    let g=O(o.path||`M${bx1} 140L${tx1} 32H${tx2}L${bx2} 140Z`)+dH(bx1,bx2,150,e1,163)+dH(tx1,tx2,22,e2,15)
+      +(o.lenLeft?(()=>{const mn=Math.min(bx1,tx1);return X(`M${tx1} 32H${mn-18}M${bx1} 140H${mn-18}`)+dV(mn-14,32,140,o.len||N(f,"len","L"),-1)})():X(`M${tx2} 32H${mx+18}M${bx2} 140H${mx+18}`)+dV(mx+14,32,140,o.len||N(f,"len","L")));
+    if(o.off!==false&&((o.offKey||"off") in f||o.offLab)){const a=o.ox1??bx1,b=o.ox2??tx1,ay=o.oy1??140,by=o.oy2??32;
+      g+=X(`M${a} ${ay}V${o.offY??86}M${b} ${by}V${o.offY??86}`)+dH(a,b,o.offY??86,o.offLab||N(f,o.offKey||"off","OFF"),(o.offY??86)-5)}
+    if(o.center)g+=X(`M${(bx1+bx2)/2} 26V146`);
+    return g+("elev" in f?(()=>{const ey=o.elevY??((o.off!==false&&(o.offKey||"off") in f&&(o.offY??86)===86)?128:100),q=(140-ey)/108;return elevMark((bx1+bx2+(tx1-bx1+tx2-bx2)*q)/2,ey,f)})():"")+stack(o.stack||[]);
+  };
+  const ogee="M60 140V105C60 80 130 92 130 67V32H200V67C200 92 130 80 130 105V140Z";
+  const tap=(f,path,x1,x2,extra="")=>`<path class="m" d="M20 140H280" stroke-width="2.5"/>`+O(path)
+    +dH(x1,x2,30,N(f,"e1","End 1"),23)+X(`M${x2} 40H${x2+18}M${x2} 140H${x2+18}`)+dV(x2+14,40,140,N(f,"len","L"))+extra;
+
+  return{
+    f1:f=>{const nm=v=>{const m=String(v||"").trim().match(/^(\d+(?:\.\d+)?)?(?:\s*(\d+)\/(\d+))?$/);if(!m||(!m[1]&&!m[2]))return NaN;return(+m[1]||0)+(m[2]?m[2]/m[3]:0)};
+      const w1=nm(f.e1&&f.e1.w),w2=nm(f.e2&&f.e2.w),h1=nm(f.e1&&f.e1.h),h2=nm(f.e2&&f.e2.h);
+      const trans=!isNaN(w1)&&!isNaN(w2)&&w1!==w2,hBad=!isNaN(h1)&&!isNaN(h2)&&h1!==h2;
+      return O("M60 140V22H178V92H130V140Z")+dH(60,130,150,N(f,"e1","End 1"),163)+dVr(190,22,92,N(f,"e2","End 2"))
+      +M("M130 92L156 118")+`<circle cx="130" cy="92" r="2.2" class="ah"/>`
+      +(()=>{const lb=(n,v)=>v?{t:`${v}"`}:{t:"?",p:1};const a=lb(2,f.st2),b=lb(1,f.st1);return `<text x="156.2" y="109.8" text-anchor="middle" transform="rotate(45 156.2 109.8)"${a.p?' class="ph"':""}>${esc(a.t)}</text><text x="142.4" y="123.6" text-anchor="middle" transform="rotate(45 142.4 123.6)"${b.p?' class="ph"':""}>${esc(b.t)}</text>`})()
+      +`<text x="95" y="134" text-anchor="middle" class="endlab">End 1</text><text x="170" y="57" text-anchor="middle" class="endlab" transform="rotate(-90 170 57)">End 2</text>`
+      +(f.tv==="TV"?[.1,.3,.5,.7,.9].map(q=>{const cx=+(130-70*q+9.2).toFixed(1),cy=+(92-70*q+9.2).toFixed(1);return M(`M${cx-13} ${cy}A13 13 0 0 1 ${cx} ${cy-13}`)}).join(""):"")
+      +(f.tv==="TV"?"":(!f.tv&&f.__started?`<g class="ask"><text x="92" y="60" text-anchor="middle">TV ?</text></g>`:txt(92,60,f.tv?{t:f.tv}:{t:"TV ?",p:1})))
+      +(trans?`<text x="119" y="10" text-anchor="middle" class="tb">TRANSITION ELBOW</text>`:"")
+      +(hBad?`<text x="119" y="${trans?-4:10}" text-anchor="middle" class="warn">Check heights: End 1 and End 2 don’t match</text>`:"")},
+    f2:f=>O("M60 140V77A55 55 0 0 1 115 22H178V92H130V140Z")+dH(60,130,150,N(f,"e1","End 1"),163)+dVr(190,22,92,N(f,"e2","End 2"))
+      +M("M130 92L156 118")+`<circle cx="130" cy="92" r="2.2" class="ah"/>`
+      +(()=>{const lb=v=>v?{t:`${v}"`}:{t:"?",p:1};const a=lb(f.st2),b=lb(f.st1);return `<text x="156.2" y="109.8" text-anchor="middle" transform="rotate(45 156.2 109.8)"${a.p?' class="ph"':""}>${esc(a.t)}</text><text x="142.4" y="123.6" text-anchor="middle" transform="rotate(45 142.4 123.6)"${b.p?' class="ph"':""}>${esc(b.t)}</text>`})()
+      +`<text x="95" y="134" text-anchor="middle" class="endlab">End 1</text><text x="170" y="57" text-anchor="middle" class="endlab" transform="rotate(-90 170 57)">End 2</text>`+transTag(f),
+    f3:f=>O("M120 140H195V68.9L144.7 18.7L91.7 71.7L120 100Z")+dH(120,195,150,N(f,"e1","End 1"),163)
+        +(()=>{const l=N(f,"e2","End 2");return `<text x="112.5" y="39.5" text-anchor="middle" transform="rotate(-45 112.5 39.5)"${l.p?' class="ph"':""}>${esc(l.t)}</text>`})()+txt(152,94,f.deg?{t:`${f.deg}°`}:{t:"?°",p:1})+`<text x="157.5" y="134" text-anchor="middle" class="endlab">End 1</text><text x="129" y="56" text-anchor="middle" class="endlab" transform="rotate(-45 129 56)">End 2</text>`+transTag(f,228,24)
+        +M("M120 100L92.3 111.5")+`<circle cx="120" cy="100" r="2.2" class="ah"/>`
+        +(()=>{const lb=v=>v?{t:`${v}"`}:{t:"?",p:1};const a=lb(f.st2),b=lb(f.st1);return `<text x="95.5" y="103.7" text-anchor="middle" transform="rotate(-22.5 95.5 103.7)"${a.p?' class="ph"':""}>${esc(a.t)}</text><text x="101.6" y="119.4" text-anchor="middle" transform="rotate(-22.5 101.6 119.4)"${b.p?' class="ph"':""}>${esc(b.t)}</text>`})(),
+    f4:f=>O("M60 140V128A106 106 0 0 1 166 22H178V92H166A36 36 0 0 0 130 128V140Z")+dH(60,130,150,N(f,"e1","End 1"),163)+dVr(190,22,92,N(f,"e2","End 2"))+txt(82,42,SL("Angle",f.ang),"end")
+      +M("M162 128H170M166 124V132")+`<path class="d" d="M166 128L140.5 102.5"/><path class="ah" d="M140.5 102.5L146.8 104.6L142.6 108.8Z"/>`+txt(174,140,SL("Throat R",f.tr,1),"start")+elevMark(116,96,f,45)+transTag(f,119,10,1),
+    elbow:f=>{const ninety=!f.angle||f.angle==="90°";const path=f.throat==="Radius"?ELB.rad:ELB.sq;const sz=N(f,"size","Size");
+      let extra=T(140,50,SL("Angle",f.angle))+T(140,64,{t:f.throat||"Radius"});
+      if(ninety)extra+=T(136,78,SL("Throat",f.throatDim,1));
+      return elbow(path,sz,sz,null,extra)},
+    f5:f=>O("M50 140V80H110V22H170V80H230V140Z")
+      +dV(38,80,140,N(f,"e1","End 1"),-1,true)
+      +dV(242,80,140,N(f,"e2","End 2"),1,true)
+      +dH(110,170,12,N(f,"e3","End 3"),6)
+      +X("M50 140V156M110 80V156M170 80V156M230 140V156")+dH(50,110,152,SL("ST1",f.st1,1),165)+dH(170,230,152,SL("ST2",f.st2,1),165)
+      +X("M110 22H94M110 80H94")+dV(98,22,80,SL("ST3",f.st3,1),-1)
+      +(f.tv1==="TV"?[.14,.31,.48].map(q=>{const x0=+(110+60*q-8.5).toFixed(1),y0=+(80+60*q+3.5).toFixed(1);return M(`M${x0} ${y0}A12 12 0 0 0 ${x0+12} ${y0-12}`)}).join(""):txt(84,122,f.tv1?{t:f.tv1}:{t:"TV ?",p:1}))
+      +(f.tv2==="TV"?[.14,.31,.48].map(q=>{const x0=+(170-60*q+8.5).toFixed(1),y0=+(80+60*q+3.5).toFixed(1);return M(`M${x0} ${y0}A12 12 0 0 1 ${x0-12} ${y0-12}`)}).join(""):txt(196,122,f.tv2?{t:f.tv2}:{t:"TV ?",p:1})),
+    f6:f=>trap(f,60,130,130,200,{offY:4,path:"M60 140V136A88.2 88.2 0 0 1 118 53.1A18.2 18.2 0 0 0 130 36V32H200V36A88.2 88.2 0 0 1 142 118.9A18.2 18.2 0 0 0 130 136V140Z"}),
+    f7:f=>trap(f,60,130,130,180,{offY:4,path:"M60 140V136A88.2 88.2 0 0 1 118 53.1A18.2 18.2 0 0 0 130 36V32H180V36C180 100 142 90 135 120C132 130 130 132 130 136V140Z"}),
+    f8:f=>trap(f,110,180,60,110,{offY:4,ox1:180,oy1:140,ox2:110,oy2:32,lenLeft:1,path:"M180 140V136A88.2 88.2 0 0 0 122 53.1A18.2 18.2 0 0 1 110 36V32H60V36C60 100 98 90 105 120C108 130 110 132 110 136V140Z"}),
+    offset:f=>{const sz=N(f,"size","Size");return trap(f,60,130,130,200,{path:ogee,e1:sz,e2:sz,len:N(f,"length","L"),offLab:N(f,"offset","OFF"),offKey:"offset",stack:[SL("Dir",f.dir)]})},
+    f9:f=>trap(f,110,205,55,150,{ox1:150,oy1:32,ox2:205,oy2:140,offY:4,lenLeft:1}),
+    f10:f=>trap(f,60,210,110,210,{off:false,lenLeft:1})+M("M210 130H200V140"),
+    f11:f=>{const nm=v=>{const m=String(v||"").trim().match(/^(\d+(?:\.\d+)?)?(?:\s*(\d+)\/(\d+))?$/);if(!m||(!m[1]&&!m[2]))return NaN;return(+m[1]||0)+(m[2]?m[2]/m[3]:0)};
+      const d=nm(f.e1&&f.e1.w)-nm(f.e2&&f.e2.w);
+      const fr=x=>{const neg=x<0;x=Math.abs(x);let w=Math.floor(x),n=Math.round((x-w)*16),dd=16;if(n===16){w++;n=0}while(n&&n%2===0){n/=2;dd/=2}return(neg?"-":"")+(w||!n?w:"")+(n?(w?" ":"")+n+"/"+dd:"")};
+      return trap(f,60,210,60,160,{ox1:160,oy1:32,ox2:210,oy2:140,offY:4,lenLeft:1,offLab:isNaN(d)?{t:"OFF",p:1}:{t:`OFF ${fr(d)}"`}})+M("M60 130H70V140")},
+    f12:f=>trap(f,60,210,95,175,{off:false,elevY:132})+clMark(132,68,1.8)+M("M116 68H96M152 68H172")+`<path class="ah" d="M93 68L101 63.5V72.5ZM175 68L167 63.5V72.5Z"/>`,
+    f13:f=>trap(f,90,210,60,160,{offY:164}),
+    f14:f=>trap(f,60,210,140,210),
+    f18:f=>trap(f,60,210,108,182,{offY:4}),
+    transition:f=>trap(f,60,210,95,175,{e1:N(f,"from","From"),e2:N(f,"to","To"),len:N(f,"length","L"),off:false,stack:[{t:f.style||""}]}),
+    f15:f=>tap(f,"M60 140A40 40 0 0 0 100 100V40H180V140",100,180,T(70,112,SL("R",f.r,1),"end")),
+    f16:f=>tap(f,"M70 140L100 100V40H180V140",100,180),
+    f17:f=>tap(f,"M100 140V40H180V140",100,180),
+    plenum:f=>O("M70 140V60H190V140Z")+O("M70 60L105 28H225L190 60Z")+O("M190 60L225 28V108L190 140Z")
+      +dH(70,190,150,N(f,"w","W"),163)+X("M70 60H52M70 140H52")+dV(56,60,140,N(f,"h","H"),-1)+T(214,52,N(f,"d","D"))
+      +(f.openings?T(4,13,{t:f.openings}):""),
+    straight:f=>O("M30 70H270V112H30Z")+M("M110 70V112M190 70V112")+txt(150,58,N(f,"size","Size"))
+      +T(150,128,SL("Joints",f.joint),"middle")+T(150,141,{t:f.seam||""},"middle")
+  };
+})();
+/* once any end size is entered, Length, Offset and Sound liner flash until they're filled in */
+/* a piece with nothing entered at all (just the fitting picked) */
+function isBlankItem(it){const T=TYPES[it.type];if(!T)return false;if(it.type==="photo")return !(it.f&&it.f.photo);
+  return !T.fields.some(fd=>{const v=it.f&&it.f[fd.k];if(fd.t==="size")return v&&(String(v.w||"").trim()||String(v.h||"").trim()||String(v.d||"").trim());if(fd.t==="select"||fd.t==="elev")return false;return String(v??"").trim()!==""})}
+function markFieldAsk(t,it){if(!t||!it)return;if(t.dataset.warned){const b=isBlankItem(it);const tgt=t.querySelector(".drawing,.photobox");if(tgt)tgt.classList.toggle("blankask",b);if(!b)t.dataset.warned=""}const started=[...t.querySelectorAll(".dim input")].some(i=>i.value.trim()!=="");
+  t.querySelectorAll('input[data-k="len"],input[data-k="off"],input[data-k="length"],input[data-k="offset"]').forEach(i=>i.classList.toggle("ask",started&&i.value.trim()===""));
+  const sl=t.querySelector('select[data-common="sl"]');if(sl){const need=started&&!it.sl;sl.classList.toggle("ask",need);if(sl.options[0]&&sl.options[0].value==="")sl.options[0].text=need?"?":"—"}
+  if(it.type==="f4"){t.querySelectorAll('input[data-k="tr"]').forEach(i=>i.classList.toggle("ask",started&&i.value.trim()===""));
+    const an=t.querySelector('select[data-k="ang"]');if(an){const need=started&&!it.f.ang;an.classList.toggle("ask",need);if(an.options[0]&&an.options[0].value==="")an.options[0].text=need?"?":"—"}}
+  if(it.type==="f1"||it.type==="f2"){t.querySelectorAll('input[data-k="st1"],input[data-k="st2"]').forEach(i=>i.classList.toggle("ask",started&&i.value.trim()===""));
+    const tv=t.querySelector('select[data-k="tv"]');if(tv){const need=started&&!it.f.tv;tv.classList.toggle("ask",need);if(tv.options[0]&&tv.options[0].value==="")tv.options[0].text=need?"?":"—"}}}
+/* a size entered without its connection (S, D, TDC…) makes that connection box flash */
+function markConnAsk(t){if(!t)return;t.querySelectorAll(".dim").forEach(d=>{const i=d.querySelector("input"),s=d.querySelector("select");if(!i||!s)return;const need=i.value.trim()!==""&&s.value==="";s.classList.toggle("ask",need);if(s.options[0]&&s.options[0].value==="")s.options[0].text=need?"?":"–"})}
+function drawSVG(it){const fn=DRAW[it.type];if(!fn)return"";const t=TYPES[it.type];
+  return `<svg class="fd" viewBox="0 0 300 175" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Drawing of ${esc(t?t.label:"piece")}"><g class="c">${fn({...(it.f||{}),...(needElev(it)?{__ask:1}:{}),...(["e1","e2","e3"].some(k=>it.f&&it.f[k]&&typeof it.f[k]==="object"&&(it.f[k].w||it.f[k].h||it.f[k].d))?{__started:1}:{})})}</g></svg>`}
+function markElevAsk(t,it){markConnAsk(t);markFieldAsk(t,it);t&&t.querySelectorAll('.elevbox input[data-k="elevDim"]').forEach(i=>i.classList.toggle("ask",i.value.trim()===""));const sel=t&&t.querySelector('select[data-k="elev"]');if(!sel)return;const need=needElev(it);sel.classList.toggle("ask",need);if(sel.options[0]&&sel.options[0].value==="")sel.options[0].text=need?"?":"—"}
+/* shrink each drawing's frame to exactly fit the fitting and its labels, so it sits centered and nothing gets cut off */
+function fitDrawings(root){if(!root)return;root.querySelectorAll("svg.fd").forEach(sv=>{const g=sv.querySelector("g.c");if(!g)return;
+  try{const b=g.getBBox();if(!b.width||!b.height)return;const p=7;sv.setAttribute("viewBox",`${(b.x-p).toFixed(1)} ${(b.y-p).toFixed(1)} ${(b.width+2*p).toFixed(1)} ${(b.height+2*p).toFixed(1)}`)}catch(e){}})}
+/* ---------- item editor ---------- */
+function newItem(type){
+  const f={};TYPES[type].fields.forEach(fd=>{if(fd.t==="size")f[fd.k]={shape:"rect",w:"",h:"",d:""};else if(fd.t==="select")f[fd.k]=Array.isArray(fd.o[0])?fd.o[0][0]:fd.o[0];else f[fd.k]=fd.def??""});
+  return{id:Math.random().toString(36).slice(2,9),type,f,qty:1,gauge:GAUGES[0],liner:false,notes:"",sl:"",mark:""};
+}
+const CONN=["","S","D","TDC","Raw","NR 1\"","FO 1\"","FO 1½\"","FO 2\"","FI ½\"","FI ¾\"","FI 1\""];
+function dimHTML(fd,s,d,ph,word){const c=s[d+"c"]||"";return`<div class="dim"><span class="dl" aria-hidden="true">${ph}</span><input inputmode="decimal" aria-label="${fd.l} ${word}" placeholder="" data-size="${fd.k}" data-dim="${d}" value="${esc(s[d])}"><select aria-label="${fd.l} ${word} connector" data-size="${fd.k}" data-dim="${d}c">${CONN.map(v=>`<option value="${esc(v)}"${v===c?" selected":""}>${esc(v)||"–"}</option>`).join("")}</select></div>`}
+function sizeHTML(it,fd){
+  const s=it.f[fd.k];const r=!fd.rect&&s.shape==="round";
+  return `<div class="sz"><label>${fd.l}</label><div class="size">
+    ${fd.rect?"":`<div class="seg"><button type="button" data-act="shape" data-k="${fd.k}" data-v="rect" aria-pressed="${!r}">Rect</button><button type="button" data-act="shape" data-k="${fd.k}" data-v="round" aria-pressed="${r}">Round</button></div>`}
+    <div class="dims">${r
+      ?`<span>Ø</span><input inputmode="decimal" aria-label="${fd.l} diameter" placeholder="Dia" data-size="${fd.k}" data-dim="d" value="${esc(s.d)}">`
+      :`${dimHTML(fd,s,"w","W","width")}<span>×</span>${dimHTML(fd,s,"h","H","height")}`}
+    </div></div></div>`;
+}
+function fieldHTML(it,fd){
+  const id=`f_${it.id}_${fd.k}`;const v=it.f[fd.k];
+  if(fd.t==="size")return sizeHTML(it,fd);
+  if(fd.t==="elev"){const amt=EDIM.includes(v);
+    return `<div class="csel"><label for="${id}">${fd.l}</label><div class="elevbox${amt?" amt":""}"><select id="${id}" data-k="${fd.k}">${fd.o.map(o=>{const[ov]=Array.isArray(o)?o:[o];return`<option value="${esc(ov)}"${ov===v?" selected":""}>${esc(ov||"—")}</option>`}).join("")}</select>${amt?`<input inputmode="decimal" data-k="elevDim" aria-label="Elevation amount in inches" placeholder='in.' value="${esc(it.f.elevDim||"")}">`:""}</div></div>`}
+  if(fd.t==="select")return `<div class="csel"><label for="${id}">${fd.l}</label><select id="${id}" data-k="${fd.k}">${fd.o.map(o=>{const[ov,ol]=Array.isArray(o)?o:[o,o];return`<option value="${esc(ov)}"${ov===v?" selected":""}>${esc(ol)}</option>`}).join("")}</select></div>`;
+  return `<div class="${fd.full?"full":(fd.t==="num"?"cnum":"ctxt")}"><label for="${id}">${fd.l}</label><input id="${id}" data-k="${fd.k}" ${fd.t==="num"?'inputmode="decimal"':""} placeholder="${esc(fd.ph||"")}" value="${esc(v)}"></div>`;
+}
+function renderItems(){
+  $("#items").innerHTML=items.map((it,i)=>`
+    <div class="ticket" data-id="${it.id}">
+      <div class="ticket-top"><h3>${LET[i%8]}. ${TYPES[it.type].label}${items.length>8?` <small>pg ${Math.floor(i/8)+1}</small>`:""}</h3><button type="button" class="icon-btn" data-act="remove">Remove</button></div>
+      <div class="grid">
+        ${DRAW[it.type]?`<div class="drawing" data-draw>${drawSVG(it)}</div>`:""}
+        ${it.type==="photo"?`<div class="full photobox" data-drop>${it.f.photo?`<img src="${esc(it.f.photo)}" alt="Field sketch photo" class="pthumb">`:`<p class="phint">Add a photo of the sketch. On a computer you can also drag a file onto this box.</p>`}
+          <div class="pastewrap"><div class="pastebox" contenteditable="true" data-paste role="textbox" aria-label="Paste a photo here" inputmode="none"></div><div class="pastelabel" aria-hidden="true"><b>📋 Paste photo here</b><span>Copy the photo in your Gallery or Messages, then press and hold anywhere in this box and tap <b>Paste</b>.</span></div></div><div class="photobtns${(()=>{try{return localStorage.getItem("fabNoPicker")?" nopick":""}catch(e){return""}})()}"><span class="btn photobtn">${it.f.photo?"Retake photo":"Take photo"}<input type="file" accept="image/*" capture="environment" data-photo-input class="pover" aria-label="Take a photo with the camera"></span><span class="btn photobtn alt">${it.f.photo?"Pick a different one":"Choose from photos"}<input type="file" accept="image/*,application/pdf,.pdf" data-photo-input class="pover" aria-label="Choose a photo or PDF"></span><span class="btn photobtn alt">Any file<input type="file" data-photo-input class="pover" aria-label="Pick any file"></span></div><span class="pmsg" role="status"></span></div>`:""}
+        ${TYPES[it.type].fields.filter(fd=>!fd.when||fd.when(it.f)).map(fd=>fieldHTML(it,fd)).join("")}
+        <div class="trio"><div class="cnum cq"><label for="q_${it.id}">Qty</label><input id="q_${it.id}" data-common="qty" type="number" min="1" inputmode="numeric" value="${esc(it.qty)}"></div>
+        <div class="csel"><label for="g_${it.id}">Select a gauge</label><select id="g_${it.id}" data-common="gauge">${GAUGES.map(g=>`<option value="${g}"${g===(it.gauge||"")?" selected":""}>${g||"—"}</option>`).join("")}</select></div>
+        <div class="csel"><label for="sl_${it.id}">Sound liner</label><select id="sl_${it.id}" data-common="sl">${SL_OPTS.map(([v,l])=>`<option value="${esc(v)}"${(it.sl||"")===v?" selected":""}>${esc(l)}</option>`).join("")}</select></div></div>
+        <div class="ctxt"><label for="m_${it.id}">Mark</label><input id="m_${it.id}" data-common="mark" placeholder="Where it goes" value="${esc(it.mark||"")}"></div>
+        <div class="ctxt"><label for="n_${it.id}">Fitting notes</label><input id="n_${it.id}" data-common="notes" value="${esc(it.notes)}"></div>
+      </div>
+    </div>`).join("");
+  fitDrawings($("#items"));hintNext();try{pgHint()}catch(e){}
+  document.querySelectorAll("#items .ticket").forEach(t=>{const it=items.find(x=>x.id===t.dataset.id);if(it)markElevAsk(t,it)});
+  $("#itemCount").textContent=`${items.length} piece${items.length===1?"":"s"}`;
+}
+$("#picker").innerHTML=Object.entries(TYPES).filter(([k,t])=>!t.tpl&&k!=="photo").map(([k,t])=>`<button type="button" data-type="${k}"><svg viewBox="0 0 36 28" aria-hidden="true">${t.icon}</svg>${t.label}</button>`).join("");
+/* photo fab order: the whole order is one picture of a filled-out sheet */
+async function startPhotoOrder(file){
+  if(items.length&&!(items.length===1&&items[0].type==="photo")){if(!(await askYes("A photo fab order is its own order with its own number. Clear the pieces on this form and start the photo order? The job info stays.","Start photo order")))return}
+  if(!(items.length===1&&items[0].type==="photo"))items=[newItem("photo")];renderItems();saveDraft();
+  const t=$("#items .ticket");t&&t.scrollIntoView({behavior:"smooth",block:"start"});
+  if(file&&t)addPhoto(t,file);else flash("Photo fab order started. Fill in the job info, add the photo, then tap Save and send to shop.")}
+{const po=$("#photoOrderBtn"),ed=po.querySelector("[data-popaste]");
+  ed.addEventListener("click",()=>{ed.blur();startPhotoOrder()});
+  ed.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();startPhotoOrder()}});
+  ed.addEventListener("beforeinput",e=>{if(e.inputType!=="insertFromPaste")e.preventDefault()});
+  ed.addEventListener("paste",e=>{e.preventDefault();ed.blur();const its=[...((e.clipboardData&&e.clipboardData.items)||[])];const fi=its.find(i=>i.kind==="file"&&/^image\//.test(i.type));const f=fi&&fi.getAsFile();
+    if(f)startPhotoOrder(f);else toast("That wasn’t a picture. Copy the photo itself (press and hold the photo, then Copy), then paste here.")})}
+$("#fpicker").innerHTML=Object.entries(TYPES).filter(([k,t])=>t.tpl).map(([k,t])=>`<button type="button" data-type="${k}"><svg viewBox="0 0 36 28" aria-hidden="true">${t.icon}</svg><b>${t.num}</b>${esc(t.name)}</button>`).join("");
+$("#fpicker").addEventListener("click",e=>pick(e));
+$("#picker").addEventListener("click",e=>pick(e));
+function pick(e){const b=e.target.closest("button[data-type]");if(!b)return;items.push(newItem(b.dataset.type));renderItems();saveDraft();const last=$("#items").lastElementChild;last&&last.scrollIntoView({behavior:"smooth",block:"start"});const first=last&&last.querySelector("input,select");first&&setTimeout(()=>first.focus({preventScroll:true}),250)}
+$("#items").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;const it=items.find(x=>x.id===b.closest(".ticket").dataset.id);if(!it)return;
+  if(b.dataset.act==="remove"){items=items.filter(x=>x!==it)}
+  if(b.dataset.act==="shape"){it.f[b.dataset.k].shape=b.dataset.v}
+  renderItems();saveDraft();
+});
+$("#items").addEventListener("input",e=>{
+  const el=e.target;const t=el.closest(".ticket");if(!t)return;const it=items.find(x=>x.id===t.dataset.id);if(!it)return;
+  if(el.dataset.size){it.f[el.dataset.size][el.dataset.dim]=el.value;
+    if(el.dataset.dim==="h"&&TYPES[it.type]&&TYPES[it.type].hlink){const o=el.dataset.size==="e1"?"e2":"e1";if(it.f[o]){it.f[o].h=el.value;const oi=t.querySelector(`[data-size="${o}"][data-dim="h"]`);if(oi&&oi!==el)oi.value=el.value}}}
+  else if(el.dataset.k){it.f[el.dataset.k]=el.value;if(el.tagName==="SELECT"){saveDraft();return renderItems()}}
+  else if(el.dataset.common==="liner")it.liner=el.checked;
+  else if(el.dataset.common==="qty")it.qty=el.value;
+  else if(el.dataset.common)it[el.dataset.common]=el.value;
+  const dw=t.querySelector("[data-draw]");if(dw){dw.innerHTML=drawSVG(it);fitDrawings(dw)}
+  markElevAsk(t,it);
+  saveDraft();
+});
+["#jobName","#jobNum","#reqBy","#needBy","#priority","#orderNotes"].forEach(s=>$(s).addEventListener("input",saveDraft));
+function notesCount(){const v=$("#orderNotes").value;if(v.length>30)$("#orderNotes").value=v.slice(0,30);$("#notesCount").textContent=`${$("#orderNotes").value.length}/30`}
+$("#orderNotes").addEventListener("input",notesCount);setInterval(()=>{if(document.activeElement!==$("#orderNotes"))notesCount()},800);
+
+/* ---------- printable sheet ---------- */
+/* an order made of a single photo of a filled-out fab order */
+const isPhotoOrder=o=>!!(o&&o.items&&o.items.length===1&&o.items[0].type==="photo");
+function fmtDate(d){if(!d)return"";const p=d.split("-");return p.length===3?`${+p[1]}/${+p[2]}/${p[0]}`:d}
+function sheetHTML(o){
+  const its=o.items||[];const pages=Math.max(1,Math.ceil(its.length/8));
+  const ordered=new Date(o.createdAt||Date.now()).toLocaleDateString("en-US");
+  let out="";
+  for(let p=0;p<pages;p++){
+    let boxes="";
+    for(let j=0;j<8;j++){
+      const i=p*8+j,it=its[i],chk=it&&o.chk&&o.chk[i];
+      boxes+=`<div class="box"><div class="lc"><div class="letter">${LET[j]}.</div><div class="qs">QTY:<span class="val">${it?esc(it.qty):""}</span></div><div class="qs">SL<span class="val">${it?esc(it.sl||""):""}</span></div><div class="mark"><span class="val">${it?esc(it.mark||""):""}</span></div></div>
+      <div class="rc"><div class="phead"><div class="ptype">${it?esc(TYPES[it.type]?.label||it.type)+(it.gauge?", "+esc(it.gauge):""):""}</div><div class="chkd"${it?` data-i="${i}"`:""}>CHKD:${chk?"<b>&#10003;</b>":""}</div></div>${it?`${DRAW[it.type]?"":`<div class="pdet">${esc(describe(it))}</div>`}${it.notes?`<div class="pnote">${esc(it.notes)}</div>`:""}${DRAW[it.type]?drawSVG(it):it.type==="photo"?(it.f&&it.f.photo?`<img class="sheetphoto" src="${esc(it.f.photo)}" alt="Field sketch photo">`:""):(TYPES[it.type]&&it.type!=="other"?`<svg viewBox="0 0 36 28">${TYPES[it.type].icon}</svg>`:"")}`:""}</div></div>`;
+    }
+    out+=`<div class="sheet"><h1>FABRICATION ORDER</h1><table class="hdr">
+    <tr><td style="width:50%"><b>JOB NAME:</b>${esc(o.job)}</td><td><b>INPUT BY:</b>${esc(o.inputBy||"")}</td><td><b>ORDERED BY:</b>${esc(o.by||"")}</td></tr>
+    <tr><td><b>INSTRUCTIONS:</b>${esc(o.notes||"")}</td><td><b>CUT BY:</b>${esc(o.cutBy||"")}</td><td><b>DATE ORDERED:</b>${esc(ordered)}</td></tr>
+    <tr><td><b>PG:</b>${o.pgStart?o.pgStart+p:`${p+1} of ${pages}`}</td><td><b>ASSM BY:</b>${esc(o.assmBy||"")}</td><td><b>DATE NEEDED:</b>${o.pri==="Rush"?"<strong>RUSH</strong> ":""}${esc(fmtDate(o.need))}</td></tr>
+    <tr><td><b>JOB#</b>${esc(o.jobNum||"")}${o.code?` &nbsp; <b>ORDER:</b>${esc(o.code)}`:""}</td><td colspan="2"><b>CHECKED BY:</b>${esc(o.checkedBy||"")}</td></tr>
+    </table>${isPhotoOrder(o)?`<div class="photopage">${o.items[0].f&&o.items[0].f.photo?`<img class="sheetphoto big" src="${esc(o.items[0].f.photo)}" alt="Fab order photo">`:`<p>No photo attached yet.</p>`}${o.items[0].f&&o.items[0].f.desc?`<div class="pcap">${esc(o.items[0].f.desc)}</div>`:""}</div>`:`<div class="boxes">${boxes}</div>`}</div>`;
+  }
+  return out;
+}
+async function printOrder(o){
+  const pa=$("#printArea");pa.innerHTML=sheetHTML(o);
+  pa.style.cssText="display:block;position:absolute;left:-10000px;top:0";fitDrawings(pa);pa.style.cssText="";
+  try{window.print()}catch(e){flash("Printing isn’t available here. Try Save PDF.",true)}
+}
+/* ---------- Save PDF: draws the fab order sheet as a letter-size page and writes a PDF (no extra downloads needed) ---------- */
+const PDF_FT='font-family="Times New Roman,Times,serif"',PDF_FA='font-family="Arial,Helvetica,sans-serif"';
+const pdfCtx=document.createElement("canvas").getContext("2d");
+function pdfWrap(t,font,maxW,maxLines){pdfCtx.font=font;const words=String(t||"").split(/\s+/).filter(Boolean);const lines=[];let cur="";
+  for(const w of words){const test=cur?cur+" "+w:w;if(!cur||pdfCtx.measureText(test).width<=maxW)cur=test;else{lines.push(cur);cur=w}}
+  if(cur)lines.push(cur);if(maxLines&&lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]+="…"}return lines}
+function pdfFit(t,font,maxW){pdfCtx.font=font;t=String(t||"");if(pdfCtx.measureText(t).width<=maxW)return t;while(t&&pdfCtx.measureText(t+"…").width>maxW)t=t.slice(0,-1);return t+"…"}
+function pdfW(t,font){pdfCtx.font=font;return pdfCtx.measureText(String(t||"")).width}
+const pT=(x,y,s,a="",anchor="start")=>`<text x="${x.toFixed?x.toFixed(1):x}" y="${y.toFixed?y.toFixed(1):y}" text-anchor="${anchor}" ${a}>${esc(s)}</text>`;
+function pdfDrawings(its){
+  const tmp=document.createElement("div");tmp.style.cssText="position:fixed;left:-10000px;top:0";document.body.appendChild(tmp);
+  const out=its.map(it=>{if(!DRAW[it.type])return null;tmp.innerHTML=`<div class="sheet">${drawSVG(it)}</div>`;fitDrawings(tmp);const sv=tmp.querySelector("svg.fd");
+    return sv?{vb:sv.getAttribute("viewBox"),g:sv.querySelector("g.c").innerHTML}:null});
+  tmp.remove();return out}
+function pdfPageSVG(o,p,pages,dr){
+  const X0=32.4,W=547.2,s=[];const its=o.items||[];
+  const fLabT=sz=>`${PDF_FT} font-size="${sz}" font-weight="700"`,fVal=`${PDF_FA} font-size="10"`;
+  s.push(pT(306,42,"FABRICATION ORDER",`${PDF_FT} font-size="15" font-weight="700"`,"middle"));
+  const ordered=new Date(o.createdAt||Date.now()).toLocaleDateString("en-US");
+  const c1=273.6,c2=120,cols=[X0,X0+c1,X0+c1+c2],cw=[c1,c2,W-c1-c2];
+  const rows=[
+    [["JOB NAME:",o.job,11],["INPUT BY:",o.inputBy],["ORDERED BY:",o.by]],
+    [["INSTRUCTIONS:",o.notes||"",11,2],["CUT BY:",o.cutBy],["DATE ORDERED:",ordered]],
+    [["PG:",o.pgStart?String(o.pgStart+p):`${p+1} of ${pages}`,11],["ASSM BY:",o.assmBy],["DATE NEEDED:",(o.pri==="Rush"?"RUSH ":"")+fmtDate(o.need)]],
+    [["JOB#",(o.jobNum||"")+(o.code?`   ORDER: ${o.code}`:""),11],["CHECKED BY:",o.checkedBy,8,1,2]]];
+  let y=47;const top=y;
+  rows.forEach(r=>{let h=17;const cells=[];let ci=0;
+    r.forEach(([lab,val,lsz=8,maxL=1,span=1])=>{const lf=`bold ${lsz}px "Times New Roman",Times,serif`;const lw=pdfW(lab,lf)+4;
+      const width=cw.slice(ci,ci+span).reduce((a,b)=>a+b,0)-lw-8;const lines=maxL>1?pdfWrap(val,"10px Arial",width,maxL):[pdfFit(val,"10px Arial",width)];
+      h=Math.max(h,17+11*(lines.length-1));cells.push({x:cols[ci]+4,lab,lsz,lw,lines});ci+=span});
+    cells.forEach(c=>{s.push(pT(c.x,y+12,c.lab,fLabT(c.lsz)));c.lines.forEach((l,i)=>s.push(pT(c.x+c.lw,y+12+i*11,l,fVal)))});
+    y+=h;s.push(`<line x1="${X0}" y1="${y}" x2="${X0+W}" y2="${y}" stroke="#000" stroke-width=".8"/>`)});
+  s.push(`<rect x="${X0}" y="${top}" width="${W}" height="${y-top}" fill="none" stroke="#000" stroke-width=".8"/>`);
+  const BH=158.4,LW=54,bt=y;
+  if(isPhotoOrder(o)){const d=dr[0];s.push(`<rect x="${X0}" y="${bt}" width="${W}" height="${BH*4}" fill="none" stroke="#000" stroke-width=".8"/>`);
+    let iy=bt+6;const cap=its[0].f&&its[0].f.desc;if(cap){s.push(pT(X0+8,bt+16,pdfFit(cap,"bold 11px Arial",W-16),`${PDF_FA} font-size="11" font-weight="700"`));iy=bt+24}
+    if(d&&d.photo)s.push(`<image href="${d.photo}" x="${X0+6}" y="${iy}" width="${W-12}" height="${(bt+BH*4-6-iy).toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`);
+    const css0=`.fd text{font-family:Arial}`;return `<svg xmlns="http://www.w3.org/2000/svg" width="612" height="792" viewBox="0 0 612 792"><rect width="612" height="792" fill="#fff"/>${s.join("")}</svg>`}
+  s.push(`<rect x="${X0}" y="${bt}" width="${W}" height="${BH*4}" fill="none" stroke="#000" stroke-width=".8"/>`,`<line x1="${X0+W/2}" y1="${bt}" x2="${X0+W/2}" y2="${bt+BH*4}" stroke="#000" stroke-width=".8"/>`);
+  for(let r=1;r<4;r++)s.push(`<line x1="${X0}" y1="${bt+r*BH}" x2="${X0+W}" y2="${bt+r*BH}" stroke="#000" stroke-width=".8"/>`);
+  for(let j=0;j<8;j++){
+    const i=p*8+j,it=its[i],x=X0+(j<4?0:W/2),by=bt+(j%4)*BH,rx=x+LW,rw=W/2-LW,ln=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width=".6"/>`;
+    s.push(ln(rx,by,rx,by+BH),ln(x,by+16,rx,by+16),ln(x,by+38,rx,by+38),ln(x,by+60,rx,by+60));
+    s.push(pT(x+3,by+12,"ABCDEFGH"[j]+".",`${PDF_FT} font-size="12" font-weight="700"`),pT(x+3,by+31,"QTY:",fLabT(8.5)),pT(x+3,by+53,"SL",fLabT(8.5)));
+    s.push(ln(rx,by+16,rx+rw,by+16),ln(rx+rw-42,by,rx+rw-42,by+16),pT(rx+rw-39,by+7,"CHKD:",`${PDF_FT} font-size="6"`));
+    if(!it)continue;
+    const fb=`${PDF_FA} font-size="9" font-weight="700"`;
+    {const fq=`${PDF_FA} font-size="11" font-weight="700"`;s.push(pT(x+6+pdfW("QTY:",'bold 8.5px "Times New Roman",serif'),by+31.5,it.qty,fq),pT(x+6+pdfW("SL",'bold 8.5px "Times New Roman",serif'),by+53.5,pdfFit(it.sl||"","bold 11px Arial",LW-22),fq))}
+    pdfWrap(it.mark,"bold 9px Arial",LW-6,8).forEach((l,k)=>s.push(pT(x+3,by+71+k*11,l,fb)));
+    if(o.chk&&o.chk[i])s.push(pT(rx+rw-14,by+15,"✓",`${PDF_FA} font-size="11" font-weight="700"`));
+    let ty=by+29;const lab=(TYPES[it.type]?.label||it.type)+(it.gauge?", "+it.gauge:"");
+    s.push(pT(rx+5,by+12,pdfFit(lab,"bold 10px Arial",rw-52),`${PDF_FA} font-size="10" font-weight="700"`));
+    if(it.notes)pdfWrap(it.notes,"italic 9px Arial",rw-12,2).forEach(l=>{s.push(pT(rx+6,ty,l,`${PDF_FA} font-size="9" font-style="italic"`));ty+=11});
+    const d=dr[i];
+    if(d&&d.photo){if(it.f&&it.f.desc){pdfWrap(it.f.desc,"9px Arial",rw-12,2).forEach(l=>{s.push(pT(rx+6,ty,l,`${PDF_FA} font-size="9"`));ty+=11})}
+      const dy=ty+2,dh=by+BH-6-dy;if(dh>20)s.push(`<image href="${d.photo}" x="${rx+6}" y="${dy.toFixed(1)}" width="${rw-12}" height="${dh.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`)}
+    else if(d&&d.vb){const dy=ty+2,dh=by+BH-6-dy;if(dh>20)s.push(`<svg x="${rx+6}" y="${dy.toFixed(1)}" width="${rw-12}" height="${dh.toFixed(1)}" viewBox="${d.vb}" preserveAspectRatio="xMidYMid meet" overflow="hidden"><g class="fd">${d.g}</g></svg>`)}
+    else pdfWrap(describe(it),"9px Arial",rw-12,7).forEach(l=>{s.push(pT(rx+6,ty,l,`${PDF_FA} font-size="9"`));ty+=11});
+  }
+  const css=`.fd .o{fill:none;stroke:#000;stroke-width:1.4;stroke-linejoin:round}.fd .d,.fd .m{fill:none;stroke:#000;stroke-width:.7}.fd .x{fill:none;stroke:#000;stroke-width:.6;stroke-dasharray:3 2}.fd .ah{fill:#000;stroke:none}.fd .cl{fill:none;stroke:#000;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.fd text{font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:600;fill:#000;stroke:#fff;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}.fd text.tb{font-weight:800;font-size:12px}.fd text.endlab{font-size:9px;font-weight:700;fill:#555}.fd text.ph{fill:#999}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="612" height="792" viewBox="0 0 612 792"><style>${css}</style><rect width="612" height="792" fill="#fff"/>${s.join("")}</svg>`;
+}
+function pdfSvgToJpeg(svg,sc){return new Promise((res,rej)=>{const img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=612*sc;c.height=792*sc;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    c.toBlob(b=>b?b.arrayBuffer().then(buf=>res({bytes:new Uint8Array(buf),w:c.width,h:c.height})):rej(new Error("blob")),"image/jpeg",0.8)};
+  img.onerror=()=>rej(new Error("svg"));img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
+function pdfBuild(imgs){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=b=>{if(typeof b==="string")b=enc.encode(b);parts.push(b);len+=b.length};
+  const obj=(id,fn)=>{offs[id]=len;push(`${id} 0 obj\n`);fn();push("\nendobj\n")};
+  push("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");const n=imgs.length;
+  obj(1,()=>push("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>push(`<< /Type /Pages /Count ${n} /Kids [${imgs.map((_,i)=>`${3+3*i} 0 R`).join(" ")}] >>`));
+  imgs.forEach((im,i)=>{const pid=3+3*i,cs="q 612 0 0 792 0 0 cm /Im0 Do Q";
+    obj(pid,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 ${pid+2} 0 R >> >> /Contents ${pid+1} 0 R >>`));
+    obj(pid+1,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(pid+2,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`);push(im.bytes);push("\nendstream")})});
+  const total=3+3*n,xref=len;let x=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
+  push(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);return new Blob(parts,{type:"application/pdf"})}
+async function orderPDF(o){const its=o.items||[],pages=Math.max(1,Math.ceil(its.length/8)),dr=pdfDrawings(its),imgs=[];
+  for(let i=0;i<its.length;i++){const it=its[i];if(it.type==="photo"&&it.f&&it.f.photo){try{dr[i]={photo:await urlToDataURL(it.f.photo)}}catch(e){dr[i]=null}}}
+  for(let p=0;p<pages;p++)imgs.push(await pdfSvgToJpeg(pdfPageSVG(o,p,pages,dr),2));return pdfBuild(imgs)}
+async function savePDF(o,btn){
+  const was=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="Making PDF…"}
+  try{const blob=await orderPDF(o);const name=`fab-order-${(o.code||o.jobNum||o.job||"sheet").replace(/[^a-z0-9-]+/gi,"-").replace(/^-+|-+$/g,"").toLowerCase()||"sheet"}.pdf`;
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  catch(e){toast("Couldn’t make the PDF. Try Print sheet and pick Save as PDF instead.")}
+  finally{if(btn){btn.disabled=false;btn.textContent=was}}
+}
+function currentOrder(){return{job:$("#jobName").value.trim(),jobNum:$("#jobNum").value.trim(),inputBy:myName,by:$("#reqBy").value.trim(),need:$("#needBy").value,pri:$("#priority").value,notes:$("#orderNotes").value.trim(),items:JSON.parse(JSON.stringify(items))}}
+function flash(t,err){const m=$("#formMsg");m.textContent=t;m.className="msg "+(err?"err":"ok")}
+
+$("#pdfNewBtn").addEventListener("click",e=>{const o=currentOrder();if(!o.items.length)return flash("Add at least one piece to save a PDF.",true);o.inputBy=myName;savePDF(o,e.currentTarget)});
+/* preview the fab order you're working on, as the A–H sheet */
+$("#previewBtn").addEventListener("click",()=>{let o=currentOrder(),saved=null;
+  if(!o.items.length){let last="";try{last=localStorage.getItem("fabLastCode")||""}catch(e){}
+    saved=(last&&orders.find(x=>x.code===last))||orders[0];
+    if(!saved)return flash("Nothing to preview yet. Add a piece, or send an order first.",true);
+    o=JSON.parse(JSON.stringify(saved))}
+  else{o.inputBy=myName;if(editingCode){o.code=editingCode;const prev=orders.find(x=>x.id===editingId);if(prev&&prev.pgStart)o.pgStart=prev.pgStart}else o.pgStart=nextJobPage(o)}
+  const ov=document.createElement("div");ov.className="sheetov";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Fab order preview");
+  ov.innerHTML=`<div class="sheetov-in"><div class="sheetov-bar"><b>Fab order preview</b><span class="sheetov-btns"><button type="button" class="btn primary" data-cont>Continue editing</button><button type="button" class="btn" data-close>Close</button></span></div><div class="sv">${sheetHTML(o)}</div><p class="sheetov-note">This is how the sheet will look. Close to keep editing, or tap Save and send to shop when it’s ready.</p></div>`;
+  document.body.appendChild(ov);document.body.style.overflow="hidden";
+  const close=()=>{ov.remove();document.body.style.overflow=""};
+  ov.addEventListener("click",e=>{if(e.target.closest("[data-cont]")){close();if(saved)editOrder(saved);else{const t=$("#items .ticket:last-child");t&&t.scrollIntoView({behavior:"smooth",block:"start"})}return}if(e.target===ov||e.target.closest("[data-close]"))close()});
+  document.addEventListener("keydown",function k(e){if(e.key==="Escape"){close();document.removeEventListener("keydown",k)}});
+  fitDrawings(ov);layoutSheets(ov);ov.querySelector("[data-close]").focus()});
+$("#printNewBtn").addEventListener("click",()=>{const o=currentOrder();if(!o.items.length)return flash("Add at least one piece to print a sheet.",true);printOrder(o)});
+/* Enter moves to the next box on the order form */
+function hintNext(){document.querySelectorAll("#viewNew input").forEach(i=>i.setAttribute("enterkeyhint","next"))}
+$("#viewNew").addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||e.isComposing)return;const el=e.target;
+  if(!(el.tagName==="INPUT"||el.tagName==="SELECT")||el.type==="checkbox")return;
+  e.preventDefault();
+  const list=[...document.querySelectorAll("#viewNew input:not([type=checkbox]), #viewNew textarea")].filter(x=>!x.disabled&&!x.readOnly&&x.type!=="hidden"&&x.offsetParent!==null);
+  const nx=list.find(x=>el.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING);if(nx){nx.focus();if(nx.select&&nx.tagName==="INPUT")nx.select()}else el.blur();
+});
+/* ---------- field photos ---------- */
+function urlToDataURL(u){return fetch(u).then(r=>{if(!r.ok)throw new Error("fetch");return r.blob()}).then(b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b)}))}
+function shrinkPhoto(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{const max=1600,sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error("blob")),"image/jpeg",0.82)};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"))};img.src=url})}
+function shrinkTo(file,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(Object.assign(new Error("img"),{code:"decode"}))};img.src=url})}
+/* PDFs: turn page 1 into a picture so it shows on the sheet like a photo */
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error("load"));document.head.appendChild(sc)})}
+let pdfjsReady=null;
+function getPdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  if(!pdfjsReady)pdfjsReady=loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js").then(()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";return window.pdfjsLib}).catch(e=>{pdfjsReady=null;throw e});
+  return pdfjsReady}
+async function pdfToImage(file){const lib=await getPdfJs();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const page=await doc.getPage(1);const v0=page.getViewport({scale:1});const vp=page.getViewport({scale:Math.min(3,1600/Math.max(v0.width,v0.height))});
+  const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+  await page.render({canvasContext:x,viewport:vp}).promise;const n=doc.numPages;
+  const blob=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("blob")),"image/jpeg",0.85));blob.pages=n;return blob}
+const isPDF=f=>f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||""));
+async function addPhoto(t,file){
+  const it=t&&items.find(x=>x.id===t.dataset.id);if(!it)return;const msg=t.querySelector(".pmsg");
+  if(!file){msg.textContent="No photo came through. Try again.";return}
+  let note="";
+  if(isPDF(file)){msg.textContent="Reading PDF…";
+    try{const img=await pdfToImage(file);if(img.pages>1)note=`PDF has ${img.pages} pages. Showing page 1.`;file=img}
+    catch(e){msg.textContent="Couldn’t open that PDF. Try a screenshot or photo of it instead.";return}}
+  else if(file.type&&!/^image\//.test(file.type)){msg.textContent="That file isn’t a photo or PDF.";return}
+  msg.textContent="Adding photo…";
+  let why="";
+  try{const blob=await shrinkPhoto(file);const fd=new FormData();fd.append("file",blob,"photo.jpg");
+    const r=await fetch("/api/photos",{method:"POST",credentials:"same-origin",body:fd});
+    const data=await r.json().catch(()=>({}));
+    if(r.status===401){location.reload();return}
+    if(!r.ok){msg.textContent=data.message||"Photo didn’t attach. Try again.";return}
+    it.f.photo=data.url;it.f.photoId=data.id;renderItems();saveDraft();flash(note||"Photo added.");return}
+  catch(e){why=(e&&e.code)||"";if(why==="decode"||(e&&e.message==="img")){msg.textContent="This phone’s photo format can’t be opened. Take the picture again, or change the camera setting to JPEG/“Most compatible.”";return}
+    msg.textContent=`Photo didn’t attach${why?" ("+why+")":""}. Try again.`}
+}
+$("#items").addEventListener("click",e=>{const b=e.target.closest("[data-photo-pick]");if(!b)return;const inp=b.parentElement.querySelector("[data-photo-input]");const m=b.parentElement.querySelector(".pmsg");if(m)m.textContent="";try{inp.click()}catch(err){if(m)m.textContent="Your phone blocked the photo picker here. Try opening the app in Chrome."}});
+$("#items").addEventListener("change",e=>{const el=e.target;if(!el.matches("[data-photo-input]"))return;const t=el.closest(".ticket");el._got=1;const f=el.files&&el.files[0];if(!f){const m=t.querySelector(".pmsg");if(m)m.textContent="No photo came back from the phone. Try “Paste a photo” below, or open the app in Chrome.";return}addPhoto(t,f);el.value=""});
+/* watch for the phone opening the picker but never handing a photo back */
+$("#items").addEventListener("click",e=>{const el=e.target.closest("[data-photo-input]");if(!el)return;el._got=0;const t=el.closest(".ticket"),m=t&&t.querySelector(".pmsg");
+  /* if the phone never leaves the page, the picker didn't open: point to Paste and hide the dead buttons next time */
+  let left=false;const gone=()=>{left=true};window.addEventListener("blur",gone,{once:true});document.addEventListener("visibilitychange",gone,{once:true});
+  setTimeout(()=>{window.removeEventListener("blur",gone);document.removeEventListener("visibilitychange",gone);if(left||el._got)return;
+    try{localStorage.setItem("fabNoPicker","1")}catch(_){}if(m)m.textContent="This phone won’t open the photo picker inside this app. Use 📋 Paste photo above instead.";
+    const pb=t&&t.querySelector(".pastebox");if(pb){pb.classList.add("pulse");setTimeout(()=>pb.classList.remove("pulse"),3000)}
+    t&&t.querySelectorAll(".photobtns").forEach(x=>x.classList.add("nopick"))},1300);
+  const back=()=>{window.removeEventListener("focus",back);setTimeout(()=>{if(!el._got&&m&&document.body.contains(m))m.textContent="The phone didn’t hand a photo back to the app. Try “Paste a photo” below, or open the app in Chrome."},1500)};window.addEventListener("focus",back)});
+/* paste a photo: works even where the phone won’t pass files through the picker */
+$("#items").addEventListener("paste",e=>{const box=e.target.closest("[data-paste]");if(!box)return;e.preventDefault();const t=box.closest(".ticket");
+  const its=[...((e.clipboardData&&e.clipboardData.items)||[])];const fi=its.find(i=>i.kind==="file"&&/^image\//.test(i.type));const f=fi&&fi.getAsFile();
+  if(f)addPhoto(t,f);else{const m=t.querySelector(".pmsg");if(m)m.textContent="That wasn’t a picture. Copy the photo itself (press and hold the photo, then Copy), then paste here."}});
+$("#items").addEventListener("beforeinput",e=>{if(e.target.closest&&e.target.closest("[data-paste]")&&e.inputType!=="insertFromPaste")e.preventDefault()});
+$("#items").addEventListener("dragover",e=>{const b=e.target.closest("[data-drop]");if(b){e.preventDefault();b.classList.add("over")}});
+$("#items").addEventListener("dragleave",e=>{const b=e.target.closest("[data-drop]");if(b)b.classList.remove("over")});
+$("#items").addEventListener("drop",e=>{const b=e.target.closest("[data-drop]");if(!b)return;e.preventDefault();b.classList.remove("over");const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];addPhoto(b.closest(".ticket"),f)});
+/* tap a photo on a sheet to see it full size */
+document.addEventListener("click",e=>{const im=e.target.closest(".sheetphoto,.pthumb");if(!im)return;openViewer(im.getAttribute("src"))});
+/* full-size photo viewer with its own pinch-to-zoom, drag, double-tap and + / − buttons (page zoom is blocked inside the app) */
+function openViewer(src){
+  const ov=document.createElement("div");ov.className="lightbox";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Photo, full size");
+  ov.innerHTML=`<div class="lb-bar"><button type="button" class="btn" data-zo aria-label="Zoom out">−</button><button type="button" class="btn" data-zi aria-label="Zoom in">+</button><button type="button" class="btn" data-fit>Fit</button><button type="button" class="btn primary" data-x>Close</button></div><div class="lb-stage"><img alt="Photo, full size" draggable="false"></div><p class="lb-tip">Pinch or use + / − to zoom · drag to move · double-tap to zoom in</p>`;
+  const st=ov.querySelector(".lb-stage"),img=ov.querySelector("img");img.src=src;document.body.appendChild(ov);document.body.style.overflow="hidden";
+  let s=1,tx=0,ty=0,bw=0,bh=0;const pts=new Map();let last=null,lastTap=0;
+  const apply=()=>{img.style.transform=`translate(${tx}px,${ty}px) scale(${s})`};
+  const fit=()=>{const W=st.clientWidth,H=st.clientHeight,nw=img.naturalWidth||1,nh=img.naturalHeight||1,k=Math.min(W/nw,H/nh);bw=nw*k;bh=nh*k;img.style.width=bw+"px";img.style.height=bh+"px";s=1;tx=(W-bw)/2;ty=(H-bh)/2;apply()};
+  const zoomAt=(px,py,ns)=>{ns=Math.max(1,Math.min(8,ns));if(ns===1){fit();return}tx=px-(px-tx)*(ns/s);ty=py-(py-ty)*(ns/s);s=ns;apply()};
+  const rel=e=>{const r=st.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  img.onload=fit;if(img.complete)fit();window.addEventListener("resize",fit);
+  st.addEventListener("pointerdown",e=>{st.setPointerCapture(e.pointerId);pts.set(e.pointerId,rel(e));last=null;
+    if(pts.size===1){const now=Date.now();if(now-lastTap<300){const[px,py]=rel(e);zoomAt(px,py,s>1.5?1:2.5)}lastTap=now}});
+  st.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const p=rel(e),prev=pts.get(e.pointerId);pts.set(e.pointerId,p);
+    if(pts.size>=2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      if(last){zoomAt(m[0],m[1],s*(d/last.d));tx+=m[0]-last.m[0];ty+=m[1]-last.m[1];apply()}last={d,m}}
+    else if(s>1){tx+=p[0]-prev[0];ty+=p[1]-prev[1];apply()}});
+  const up=e=>{pts.delete(e.pointerId);last=null};st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+  st.addEventListener("wheel",e=>{e.preventDefault();const[px,py]=rel(e);zoomAt(px,py,s*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+  const close=()=>{window.removeEventListener("resize",fit);ov.remove();document.body.style.overflow=""};
+  ov.addEventListener("click",e=>{if(e.target.closest("[data-x]"))close();else if(e.target.closest("[data-zi]"))zoomAt(st.clientWidth/2,st.clientHeight/2,s*1.5);else if(e.target.closest("[data-zo]"))zoomAt(st.clientWidth/2,st.clientHeight/2,s/1.5);else if(e.target.closest("[data-fit]"))fit()});
+  document.addEventListener("keydown",function k(e){if(e.key==="Escape"){close();document.removeEventListener("keydown",k)}})}
+/* job page numbers keep counting up across a job's orders: first order PG1, next order PG2, and so on */
+function nextJobPage(o,excludeId){const k=jobKey(o);let used=0;
+  orders.filter(x=>x.id!==excludeId&&jobKey(x)===k).forEach(x=>{used+=x.pgStart&&x.pgEnd?(x.pgEnd-x.pgStart+1):Math.max(1,Math.ceil((x.items||[]).length/8))});
+  return used+1}
+/* existing jobs: offer them while typing, and fill in that job's Job # automatically */
+function jobList(){const dl=$("#jobList");if(!dl)return;const seen=new Map();[...orders].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(o=>{const k=(o.job||"").trim().toLowerCase();if(k&&!seen.has(k))seen.set(k,o)});
+  dl.innerHTML=[...seen.values()].map(o=>`<option value="${esc(o.job)}">${o.jobNum?"Job "+esc(o.jobNum):""}</option>`).join("")}
+function fillJobNum(){if(editingId)return;const name=$("#jobName").value.trim().toLowerCase();if(!name)return;
+  const m=[...orders].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).find(o=>(o.job||"").trim().toLowerCase()===name);
+  if(m&&m.jobNum&&!$("#jobNum").value.trim()){$("#jobNum").value=m.jobNum;saveDraft()}pgHint()}
+$("#jobName").addEventListener("change",fillJobNum);$("#jobName").addEventListener("input",()=>{clearTimeout(fillJobNum._t);fillJobNum._t=setTimeout(fillJobNum,500)});
+function pgHint(){const h=$("#pgHint");if(!h)return;const job=$("#jobName").value.trim(),num=$("#jobNum").value.trim();const pf=$("#pgNum");
+  const span=n=>{const p=Math.max(1,Math.ceil(items.length/8));return p>1?`${n}–${n+p-1}`:String(n)};
+  if(editingId){const prev=orders.find(x=>x.id===editingId);h.hidden=!(prev&&prev.pgStart);if(pf)pf.value=prev&&prev.pgStart?span(prev.pgStart):"";if(prev&&prev.pgStart)h.textContent=`Editing page ${prev.pgStart}${prev.pgEnd>prev.pgStart?"–"+prev.pgEnd:""} of this job.`;return}
+  if(!job&&!num){h.hidden=true;if(pf)pf.value="";return}const n=nextJobPage({job,jobNum:num});if(pf)pf.value=span(n);h.hidden=false;h.textContent=n>1?`📄 This will be page ${n} for this job — numbered for you.`:"📄 This will be page 1 — a new job."}
+$("#jobName").addEventListener("input",pgHint);$("#jobNum").addEventListener("input",pgHint);
+/* in-app yes/no box so phones don’t depend on the browser confirm() pop-up */
+function askYes(msg,yes="Yes",no="Cancel"){return new Promise(res=>{const ov=document.createElement("div");ov.className="askov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  ov.innerHTML=`<div class="askbox"><p></p><div class="askbtns"><button type="button" class="btn" data-no></button><button type="button" class="btn primary" data-yes></button></div></div>`;
+  ov.querySelector("p").textContent=msg;ov.querySelector("[data-yes]").textContent=yes;ov.querySelector("[data-no]").textContent=no;
+  const done=v=>{ov.remove();res(v)};ov.addEventListener("click",e=>{if(e.target.closest("[data-yes]"))done(true);else if(e.target.closest("[data-no]"))done(false);else if(e.target===ov)done(null)});
+  document.body.appendChild(ov);ov.querySelector("[data-yes]").focus()})}
+/* the same blue bar on the order form folds it back up to the Shop queue (the order stays saved on this phone) */
+$("#closeNewBtn").addEventListener("click",()=>{show("queue");if(items.length&&!editingId)toast("Your unfinished order is kept. Tap Create new fab order ▾ or the New order tab to get back to it.")});
+/* big Create new fab order button on the Shop queue */
+$("#createBtn").addEventListener("click",async()=>{
+  const busy=editingId||items.length||$("#jobName").value.trim();
+  if(busy){const keep=await askYes(editingId?`You were editing order ${editingCode?"#"+editingCode:""}. Keep working on it, or start a new fab order? (Starting new drops your unsaved changes.)`:"You have an unfinished order. Keep working on it, or start a new fab order? (Starting new clears it.)","Keep working","Start new");
+    if(keep===null)return;if(keep){show("new");return}}
+  resetForm();["#jobName","#jobNum","#orderNotes"].forEach(s=>$(s).value="");notesCount&&notesCount();pgHint();saveDraft();flash("");show("new");setTimeout(()=>$("#jobName").focus(),300)});
+function toast(t){let el=document.getElementById("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","alert");document.body.appendChild(el)}el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),5000)}
+function setEditMode(){const on=!!editingId;$("#editBar").hidden=!on;$("#editCode").textContent=on?"#"+editingCode:"";$("#sendBtn").textContent=on?"Save changes":"Save and send to shop";const cl=$("#closeNewLabel");if(cl)cl.textContent=on?`Editing fab order ${editingCode?"#"+editingCode:""}`:"Create new fab order";pgHint()}
+function resetForm(){items=[];editingId=null;editingCode="";["#jobName","#jobNum","#needBy","#orderNotes"].forEach(s=>$(s).value="");$("#priority").value="Normal";renderItems();saveDraft();setEditMode()}
+async function editOrder(o){
+  if(items.length&&editingId!==o.id&&!(await askYes("You have an order in progress on the New order screen. Replace it with this one?","Replace it")))return;
+  items=JSON.parse(JSON.stringify(o.items||[])).map(it=>normalizeItem({...it,id:it.id||Math.random().toString(36).slice(2,9)}));
+  $("#jobName").value=o.job||"";$("#jobNum").value=o.jobNum||"";$("#reqBy").value=o.by||"";$("#needBy").value=o.need||"";$("#priority").value=o.pri||"Normal";$("#orderNotes").value=o.notes||"";
+  editingId=o.id;editingCode=o.code||"";renderItems();saveDraft();setEditMode();flash("");show("new");
+}
+$("#cancelEdit").addEventListener("click",async()=>{if(!(await askYes("Stop editing? Your changes won’t be saved.","Stop editing","Keep editing")))return;resetForm();flash("Editing cancelled. The form is ready for a new order.");});
+$("#clearBtn").addEventListener("click",async()=>{if((items.length||editingId)&&!(await askYes(editingId?"Stop editing and clear the form? Your changes won’t be saved.":"Clear this order and start a new one?","Clear it")))return;resetForm();flash("Cleared. Ready for a new order.")});
+$("#sendBtn").addEventListener("click",async()=>{
+  const o=currentOrder();
+  if(!o.job)return flash("Add a job name or address.",true),$("#jobName").focus();
+  if(!o.items.length)return flash("Add at least one piece.",true);
+  {const blanks=items.filter(isBlankItem);
+   document.querySelectorAll("#items .ticket").forEach(t=>{const it=items.find(x=>x.id===t.dataset.id);const b=it&&isBlankItem(it);t.dataset.warned=b?"1":"";const tgt=t.querySelector(".drawing,.photobox");if(tgt)tgt.classList.toggle("blankask",!!b)});
+   if(blanks.length){const it=blanks[0],idx=items.indexOf(it),t=document.querySelector(`#items .ticket[data-id="${it.id}"]`);
+     const msg=`Piece ${LET[idx%8]} (${TYPES[it.type].label}) hasn’t been filled in yet.${blanks.length>1?` ${blanks.length} pieces are empty.`:""} Fill it in, or tap Remove if you don’t need it.`;
+     flash(msg,true);toast(msg);if(t){t.scrollIntoView({behavior:"smooth",block:"start"})}return}}
+  {const miss=[...document.querySelectorAll("#items input.ask,#items select.ask")];
+   if(miss.length){const t=miss[0].closest(".ticket"),it=items.find(x=>x.id===t.dataset.id),idx=items.indexOf(it),n=new Set(miss.map(m=>m.closest(".ticket"))).size;
+     const msg=`Piece ${LET[idx%8]} (${TYPES[it.type].label}) still has red boxes to fill in.${n>1?` ${n} pieces need info.`:""} Fill them in, then tap ${editingId?"Save changes":"Save and send to shop"} again.`;
+     flash(msg,true);toast(msg);document.querySelectorAll("#items .ticket.needs").forEach(x=>x.classList.remove("needs"));t.classList.add("needs");setTimeout(()=>t.classList.remove("needs"),4000);
+     t.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{try{miss[0].focus({preventScroll:true})}catch(e){}},450);return}}
+  if(JSON.stringify(o).length>400000)return flash("This order has too many photos to send at once. Split it into two orders.",true);
+  const btn=$("#sendBtn");btn.disabled=true;btn.textContent=editingId?"Saving…":"Sending…";
+  if(editingId){
+    if(!amOwner){flash("Only the owner can change a saved order.",true);btn.disabled=false;setEditMode();return}
+    const code=editingCode;delete o.inputBy;
+    try{const r=await fetch("/api/orders/"+editingId,{method:"PATCH",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(o)});
+      const data=await r.json().catch(()=>({}));
+      if(r.status===401){location.reload();return}
+      if(!r.ok)throw Object.assign(new Error("save"),{code:data.error});
+      resetForm();try{localStorage.setItem("fabLastCode",code)}catch(_){}flash(`Order ${code} updated. Tap Preview fab order to see it.`);await loadOrders()}
+    catch(e){flash(e&&e.code==="owner"?"You don’t have permission to change orders.":(e&&e.code==="not_found"?"That order was deleted from the queue.":"Changes didn’t save. Check your connection and try again."),true)}
+    btn.disabled=false;setEditMode();return;
+  }
+  try{
+    const r=await fetch("/api/orders",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(o)});
+    const data=await r.json().catch(()=>({}));
+    if(r.status===401){location.reload();return}
+    if(!r.ok)throw Object.assign(new Error("send"),{code:data.error,message:data.message});
+    const saved=data.order||{};const code=saved.code||"";const pgStart=saved.pgStart||1;const pgEnd=saved.pgEnd||pgStart;
+    items=[];["#jobName","#jobNum","#needBy","#orderNotes"].forEach(s=>$(s).value="");$("#priority").value="Normal";renderItems();saveDraft();
+    try{localStorage.setItem("fabLastCode",code)}catch(_){}
+    flash(`Sent! Page ${pgStart}${pgEnd>pgStart?"–"+pgEnd:""} for ${o.job} (order ${code}). Tap Preview fab order to see it.`);toast(`Sent as page ${pgStart}${pgEnd>pgStart?"–"+pgEnd:""} for ${o.job}`);
+    await loadOrders();
+  }catch(e){flash(e&&e.message?e.message:"Order didn’t send. Check your connection and try again.",true)}
+  btn.disabled=false;setEditMode();
+});
+
+/* ---------- queue ---------- */
+let collapsedJobs=new Set();try{collapsedJobs=new Set(JSON.parse(localStorage.getItem("fabCollapsed")||"[]"))}catch(e){}
+const jobKey=o=>(o.jobNum||"").trim()?"#"+o.jobNum.trim().toLowerCase():"n:"+(o.job||"").trim().toLowerCase();
+function orderCard(o,isOpen){
+  const pcs=(o.items||[]).reduce((n,it)=>n+(parseInt(it.qty)||1),0);
+  const when=o.createdAt?new Date(o.createdAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+  return `<details class="order ${esc(o.status)}" data-id="${esc(o.id)}"${isOpen?" open":""}>
+      <summary><span class="jobname">${o.pri==="Rush"?"RUSH · ":""}#${esc(o.code)}</span><span class="status">${STATUS[o.status]||"New"}</span>
+      <span class="meta">${pcs} pc · ${esc(o.by)||"—"}${o.need?" · need by "+esc(fmtDate(o.need)):""} · ${esc(when)}</span></summary>
+      <div class="order-body">
+        <div class="sv"></div>
+        <div class="grid signoff">${[["cutBy","Cut by"],["assmBy","Assm by"],["checkedBy","Checked by"]].map(([k,l])=>`<div><label>${l}<input type="text" data-sign="${k}" value="${esc(o[k]||"")}"${amOwner?"":" disabled"}></label></div>`).join("")}</div>
+        <div class="status-row">
+          ${amOwner?Object.entries(STATUS).map(([k,l])=>`<button class="btn owner-only" data-status="${k}" aria-pressed="${o.status===k}">${l}</button>`).join(""):""}
+          ${amOwner?`<button class="btn owner-only" data-edit>Edit order</button>`:""}
+          <button class="btn" data-print>Print sheet</button>
+          <button class="btn" data-pdf>Save PDF</button>
+          ${amOwner?`<button class="btn owner-only" data-del>Delete</button>`:""}
+        </div>
+      </div></details>`}
+function fillSheet(det){const sv=det.querySelector(".sv");if(!sv||sv.firstChild)return;const o=orders.find(x=>x.id===det.dataset.id);if(o)sv.innerHTML=sheetHTML(o)}
+function renderQueue(){
+  const ae=document.activeElement;if(ae&&ae.matches&&ae.matches("#queue input[type=text]")){queuePending=true;return}
+  const open=orders.filter(o=>o.status!=="done").length;const c=$("#openCount");c.hidden=!open;c.textContent=open;
+  const q=($("#qsearch").value||"").trim().toLowerCase();
+  const list=orders.filter(o=>filter==="all"||(filter==="open"?o.status!=="done":o.status===filter))
+    .filter(o=>!q||[o.job,o.jobNum,o.code,o.by].some(v=>String(v||"").toLowerCase().includes(q)));
+  if(!list.length){$("#queue").innerHTML=`<p class="empty">${q?`No orders match “${esc(q)}”.`:(filter==="open"?"No open orders. New ones show up here as soon as they’re sent.":"Nothing here.")}</p>`;return}
+  const openIds=new Set([...document.querySelectorAll("#queue details[open]")].map(d=>d.dataset.id));
+  const groups=new Map();
+  list.forEach(o=>{const k=jobKey(o);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)});
+  const sorted=[...groups.entries()].sort((a,b)=>Math.max(...b[1].map(o=>o.createdAt||0))-Math.max(...a[1].map(o=>o.createdAt||0)));
+  $("#queue").innerHTML=sorted.map(([k,os])=>{
+    const latest=os.reduce((a,b)=>(b.createdAt||0)>(a.createdAt||0)?b:a);
+    const nOpen=os.filter(o=>o.status!=="done").length,rush=os.some(o=>o.pri==="Rush"&&o.status!=="done");
+    const shut=!q&&collapsedJobs.has(k);
+    os.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));
+    return `<section class="jobgroup${shut?" shut":""}" data-g="${esc(k)}">
+      <button type="button" class="jg-head" aria-expanded="${!shut}">
+        <span class="jg-title">${rush?'<span class="rush">RUSH</span> ':""}${esc(latest.job||"No job name")}</span>
+        <span class="jg-meta">${latest.jobNum?"Job "+esc(latest.jobNum)+" · ":""}${os.length} order${os.length===1?"":"s"}${nOpen&&filter!=="open"?` · ${nOpen} open`:""}</span>
+        <span class="jg-chev" aria-hidden="true">›</span></button>
+      <div class="jg-body">${os.map(o=>orderCard(o,openIds.has(o.id))).join("")}</div></section>`}).join("");
+  document.querySelectorAll("#queue details[open]").forEach(fillSheet);
+  fitDrawings($("#queue"));layoutSheets($("#queue"));
+}
+async function patchOrder(id, patch){
+  const r=await fetch("/api/orders/"+id,{method:"PATCH",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(patch)});
+  if(r.status===401){location.reload();throw new Error("signin")}
+  if(!r.ok)throw new Error("save");
+  const data=await r.json();
+  const i=orders.findIndex(x=>x.id===id);if(i>=0&&data.order)orders[i]=data.order;
+}
+$("#queue").addEventListener("change",async e=>{
+  const el=e.target;const card=el.closest("details");if(!card||!amOwner)return;const o=orders.find(x=>x.id===card.dataset.id);if(!o)return;
+  try{
+    if(el.dataset.sign)await patchOrder(o.id,{[el.dataset.sign]:el.value.trim()});
+    else if(el.classList.contains("pchk")){const chk={...(o.chk||{})};chk[el.dataset.i]=el.checked;await patchOrder(o.id,{chk})}
+  }catch(err){toast("Couldn’t save that. You may need owner access.")}
+});
+$("#queue").addEventListener("focusout",()=>setTimeout(()=>{if(queuePending){queuePending=false;renderQueue()}},0));
+$("#filters").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;filter=b.dataset.f;document.querySelectorAll("#filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderQueue()});
+$("#queue").addEventListener("click",async e=>{
+  const jh=e.target.closest(".jg-head");
+  if(jh){const g=jh.parentElement,k=g.dataset.g,shut=!g.classList.contains("shut");g.classList.toggle("shut",shut);jh.setAttribute("aria-expanded",!shut);
+    if(shut)collapsedJobs.add(k);else{collapsedJobs.delete(k);layoutSheets(g)}try{localStorage.setItem("fabCollapsed",JSON.stringify([...collapsedJobs]))}catch(_){}return}
+  const card=e.target.closest("details");if(!card)return;const o=orders.find(x=>x.id===card.dataset.id);if(!o)return;
+  if(e.target.closest("[data-print]"))return printOrder(o);
+  if(e.target.closest("[data-pdf]"))return savePDF(o,e.target.closest("[data-pdf]"));
+  if(e.target.closest("[data-edit]")){if(!amOwner)return;return editOrder(o)}
+  if(e.target.closest("[data-del]")){
+    if(!amOwner)return;
+    if(!(await askYes("Delete this order from the shop queue? This can’t be undone.","Delete order")))return;
+    try{const r=await fetch("/api/orders/"+o.id,{method:"DELETE",credentials:"same-origin"});
+      if(r.status===401){location.reload();return}
+      if(!r.ok)throw new Error("del");
+      orders=orders.filter(x=>x.id!==o.id);renderQueue();savedBar();jobList();toast("Order deleted.")}
+    catch(err){toast("Couldn’t delete that order.")}
+    return}
+  const ck=e.target.closest(".chkd[data-i]");
+  if(ck){if(!amOwner)return;const chk={...(o.chk||{})};chk[ck.dataset.i]=!chk[ck.dataset.i];
+    try{await patchOrder(o.id,{chk});renderQueue()}catch(err){toast("Couldn’t save that. You may need owner access.")}return}
+  const sb=e.target.closest("[data-status]");if(!sb||!amOwner||o.status===sb.dataset.status)return;
+  try{await patchOrder(o.id,{status:sb.dataset.status});renderQueue()}catch(err){toast("Couldn’t update the status. You may need owner access.")}
+});
+
+/* ---------- tabs ---------- */
+/* scale the on-screen fab order sheet(s) to fit the width of the queue card */
+function layoutSheets(root){if(!root)return;root.querySelectorAll(".sv").forEach(sv=>{
+  sv.querySelectorAll(":scope > .sheet").forEach(sh=>{const w=document.createElement("div");w.className="svp";sh.replaceWith(w);w.appendChild(sh)});
+  const W=sv.clientWidth;if(!W)return;
+  sv.querySelectorAll(".svp").forEach(w=>{const sh=w.firstElementChild;sh.style.transform="none";const nw=sh.offsetWidth,nh=sh.offsetHeight;const sc=Math.min(1,W/nw);
+    sh.style.transform=`scale(${sc})`;w.style.height=`${Math.ceil(nh*sc)}px`})})}
+$("#queue").addEventListener("toggle",e=>{const d=e.target;if(d.open){fillSheet(d);fitDrawings(d);layoutSheets(d)}},true);
+$("#qsearch").addEventListener("input",()=>{renderQueue();showJobSuggest()});
+/* arrow at the end of the search bar opens/closes the past-jobs list; × clears the search */
+const qOpen=o=>{$(".qwrap").classList.toggle("open",o);$("#qChev").setAttribute("aria-expanded",o)};
+new MutationObserver(()=>qOpen(!$("#qsuggest").hidden)).observe($("#qsuggest"),{attributes:true,attributeFilter:["hidden"]});
+const qClearSync=()=>{$("#qClear").hidden=!$("#qsearch").value};$("#qsearch").addEventListener("input",qClearSync);
+["#qChev","#qClear"].forEach(s=>$(s).addEventListener("pointerdown",e=>e.preventDefault()));
+$("#qChev").addEventListener("click",()=>{if($("#qsuggest").hidden){$("#qsearch").focus();showJobSuggest()}else{$("#qsuggest").hidden=true;$("#qsearch").blur()}});
+$("#qClear").addEventListener("click",()=>{$("#qsearch").value="";qClearSync();renderQueue();showJobSuggest()});
+/* pull-down list of past jobs under the search box */
+function pastJobs(){const m=new Map();[...orders].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(o=>{const k=jobKey(o);if(!m.has(k))m.set(k,{name:o.job||"No job name",num:o.jobNum||"",n:0,open:0});const j=m.get(k);j.n++;if(o.status!=="done")j.open++});return[...m.values()]}
+function showJobSuggest(){const box=$("#qsuggest"),q=$("#qsearch").value.trim().toLowerCase();
+  const list=pastJobs().filter(j=>!q||j.name.toLowerCase().includes(q)||j.num.toLowerCase().includes(q)).slice(0,15);
+  if(!list.length){box.hidden=true;$("#qsearch").setAttribute("aria-expanded","false");return}
+  box.innerHTML=(q?"":`<div class="qs-head">Past jobs</div>`)+list.map(j=>`<button type="button" role="option" data-q="${esc(j.num||j.name)}"><b>${esc(j.name)}</b><span>${j.num?"Job "+esc(j.num)+" · ":""}${j.n} order${j.n===1?"":"s"}${j.open?` · ${j.open} open`:""}</span></button>`).join("");
+  box.hidden=false;$("#qsearch").setAttribute("aria-expanded","true")}
+$("#qsearch").addEventListener("focus",showJobSuggest);
+$("#qsearch").addEventListener("click",showJobSuggest);
+$("#qsearch").addEventListener("blur",()=>setTimeout(()=>{$("#qsuggest").hidden=true;$("#qsearch").setAttribute("aria-expanded","false")},180));
+$("#qsearch").addEventListener("keydown",e=>{if(e.key==="Escape"){$("#qsuggest").hidden=true}});
+$("#qsuggest").addEventListener("pointerdown",e=>e.preventDefault());
+$("#qsuggest").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;$("#qsearch").value=b.dataset.q;$("#qsuggest").hidden=true;$("#qsearch").blur();$("#qClear").hidden=false;renderQueue()});
+window.addEventListener("resize",()=>layoutSheets($("#queue")));
+function show(which){const q=which==="queue";$("#viewNew").hidden=q;$("#viewQueue").hidden=!q;$("#tabNew").setAttribute("aria-selected",!q);$("#tabQueue").setAttribute("aria-selected",q);try{localStorage.setItem("fabTab",which)}catch(e){}window.scrollTo(0,0)}
+$("#tabNew").onclick=()=>show("new");$("#tabQueue").onclick=()=>show("queue");
+
+/* ---------- boot ---------- */
+/* banner on the New order screen that always says where the saved orders are */
+function savedBar(state){const b=$("#savedBar");b.className="savedbar";
+  if(state==="signin"){b.textContent="Your saved orders can’t load because this phone isn’t unlocked. Enter the PIN, then reopen this app.";b.classList.add("warn");return}
+  if(state==="offline"){b.textContent="Saved orders couldn’t load. Check your signal and tap here to try again.";b.classList.add("warn");b.dataset.retry="1";return}
+  if(state==="slow"){b.textContent="Saved orders are taking too long to load. Tap here to try again.";b.classList.add("warn");b.dataset.retry="1";return}
+  if(state==="error"){b.textContent=`Saved orders couldn’t load (${arguments[1]||"error"}). Tap here to try again.`;b.classList.add("warn");b.dataset.retry="1";return}
+  delete b.dataset.retry;
+  const n=orders.length,o=orders.filter(x=>x.status!=="done").length;
+  b.innerHTML=n?`📋 <b>${n} saved order${n===1?"":"s"}</b>${o?` (${o} open)`:""} · <u>Tap here to see them</u>`:"No saved orders yet. Orders you save and send show up in the Shop queue.";}
+$("#savedBar").addEventListener("click",()=>{if($("#savedBar").dataset.retry){location.reload();return}if(orders.length)show("queue")});
+/* app look: the owner (Rick) keeps his own color/background/photo on his own devices; the crew can't change theirs */
+let amOwner=false;
+const lk=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lkSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+function applyLook(){const own=amOwner||lk("fabIsOwner")==="1";
+  const c=own?(lk("fabTicketColor")||"canary"):"canary";if(c==="canary")delete document.documentElement.dataset.ticket;else document.documentElement.dataset.ticket=c;
+  document.querySelectorAll("#tcolor [data-tc]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tc===c));
+  const img=own?(lk("fabBgImg")||""):"";let v=own?(lk("fabBg")||"none"):"none";if(v==="photo"&&!img)v="none";
+  const body=document.body;body.dataset.bg=v;body.style.setProperty("--bgimg",v==="photo"?`url("${img}")`:"none");
+  $("#bgPhotoBtn").hidden=!img;$("#bgRemove").hidden=!img;document.querySelectorAll("#bgset [data-bg]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.bg===v))}
+function setTicketColor(c){if(!amOwner)return;lkSet("fabTicketColor",c||"canary");applyLook()}
+function setBg(v){if(!amOwner)return;lkSet("fabBg",v||"none");applyLook()}
+async function setBgPhoto(file){if(!amOwner)return;if(!file||(file.type&&!/^image\//.test(file.type)))return toast("That wasn’t a picture.");
+  try{let d=await shrinkTo(file,1400,.7);if(d.length>1500000)d=await shrinkTo(file,1000,.6);try{localStorage.setItem("fabBgImg",d)}catch(e){return toast("That photo is too big to keep. Try a smaller one.")}lkSet("fabBg","photo");applyLook();toast("Background photo set.")}catch(e){toast("That photo couldn’t be opened.")}}
+$("#bgset").addEventListener("click",e=>{const b=e.target.closest("[data-bg]");if(b)setBg(b.dataset.bg)});
+$("#bgFile").addEventListener("change",e=>{setBgPhoto(e.target.files&&e.target.files[0]);e.target.value=""});
+$("#bgRemove").addEventListener("click",()=>{lkSet("fabBgImg",null);setBg("none")});
+{const ed=document.querySelector("[data-bgpaste]");ed.addEventListener("beforeinput",e=>{if(e.inputType!=="insertFromPaste")e.preventDefault()});
+  ed.addEventListener("paste",e=>{e.preventDefault();ed.blur();const its=[...((e.clipboardData&&e.clipboardData.items)||[])];const fi=its.find(i=>i.kind==="file"&&/^image\//.test(i.type));setBgPhoto(fi&&fi.getAsFile())})}
+applyLook();
+function showLookControls(){lkSet("fabIsOwner",amOwner?"1":null);applyLook();$("#tcolor").hidden=!amOwner;$("#bgset").hidden=!amOwner;$("#lookNote").hidden=amOwner}
+$("#tcolor").addEventListener("click",e=>{const b=e.target.closest("[data-tc]");if(b)setTicketColor(b.dataset.tc)});
+
+/* bring pieces saved by an older version up to date (new boxes get added empty) so nothing breaks */
+function normalizeItem(it){it=it||{};if(!TYPES[it.type])it.type="other";it.f=it.f&&typeof it.f==="object"?it.f:{};
+  TYPES[it.type].fields.forEach(fd=>{const v=it.f[fd.k];
+    if(fd.t==="size"){if(!v||typeof v!=="object")it.f[fd.k]={shape:"rect",w:"",h:"",d:""};}
+    else if(v===undefined||v===null){it.f[fd.k]=fd.t==="select"?(Array.isArray(fd.o[0])?fd.o[0][0]:fd.o[0]):(fd.def??"")}});
+  if(!it.id)it.id=Math.random().toString(36).slice(2,9);if(it.qty===undefined)it.qty=1;["gauge","notes","sl","mark"].forEach(k=>{if(it[k]===undefined||it[k]===null)it[k]=""});return it}
+try{loadDraft();renderItems();setEditMode()}catch(e){console.error(e);items=[];editingId=null;editingCode="";try{localStorage.removeItem("fabDraft")}catch(_){}try{renderItems();setEditMode()}catch(_){}flash("An old unfinished order couldn’t be opened, so the form was cleared.",true)}
+try{if(localStorage.getItem("fabTab")==="queue")show("queue")}catch(e){}
+async function loadOrders(){
+  const r=await fetch("/api/orders",{credentials:"same-origin",cache:"no-store"});
+  if(r.status===401){location.reload();return}
+  if(!r.ok)throw new Error("load");
+  const data=await r.json();
+  orders=Array.isArray(data.orders)?data.orders:[];
+  renderQueue();savedBar();jobList();pgHint();
+}
+function askCrewName(){
+  return new Promise(res=>{
+    let saved="";try{saved=localStorage.getItem("fabCrewName")||""}catch(e){}
+    if(saved){myName=saved;if(!$("#reqBy").value)$("#reqBy").value=saved;res(saved);return}
+    const ov=document.createElement("div");ov.className="nameov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+    ov.innerHTML=`<form class="namebox"><p>What’s your name? It goes in Ordered by on this phone.</p><label for="crewName">Your name</label><input id="crewName" autocomplete="name" maxlength="80"><div class="askbtns" style="margin-top:.8rem"><button type="submit" class="btn primary">Save name</button></div></form>`;
+    document.body.appendChild(ov);const inp=ov.querySelector("#crewName");inp.focus();
+    ov.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const name=inp.value.trim();if(!name){inp.focus();return}try{localStorage.setItem("fabCrewName",name)}catch(_){}myName=name;if(!$("#reqBy").value)$("#reqBy").value=name;ov.remove();res(name)});
+  });
+}
+$("#signOutBtn").addEventListener("click",async()=>{
+  try{await fetch("/api/logout",{method:"POST",credentials:"same-origin"})}catch(e){}
+  location.reload();
+});
+(async()=>{
+  let loaded=false;const slowT=setTimeout(()=>{if(!loaded)savedBar("slow")},12000);
+  try{
+    const s=await fetch("/api/session",{credentials:"same-origin",cache:"no-store"});
+    const sess=await s.json();
+    if(!sess.signedIn){location.reload();return}
+    amOwner=sess.role==="owner";
+    document.body.dataset.role=amOwner?"owner":"crew";
+    $("#roleLabel").textContent=amOwner?"Owner":"Crew";
+    showLookControls();
+    if(!amOwner)await askCrewName();
+    else{try{myName=localStorage.getItem("fabCrewName")||"Rick Blackwell"}catch(e){myName="Rick Blackwell"}if(!$("#reqBy").value)$("#reqBy").value=myName}
+    db=true;
+    await loadOrders();
+    loaded=true;clearTimeout(slowT);
+    setInterval(()=>{if(document.hidden)return;loadOrders().catch(()=>{})},4000);
+  }catch(e){
+    loaded=true;clearTimeout(slowT);savedBar("error");
+    $("#queue").innerHTML='<p class="empty">Couldn’t load the queue. Reopen the page to try again.</p>';
+  }
+})();
+</script>
+</body>
+</html>
