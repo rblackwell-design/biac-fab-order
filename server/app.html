@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BIAC Fab Orders</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -37,7 +40,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:var(--bg)}
 .bar{max-width:760px;margin:0 auto;padding:.35rem .75rem;display:flex;align-items:center;gap:.6rem;justify-content:space-between}
+.brand{display:flex;align-items:center;justify-content:center;gap:.45rem;min-width:0;grid-column:2;grid-row:1}
+.brandlogo{width:34px;height:34px;flex:none;display:block}
 .bar h1{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+@media (max-width:430px){.brandlogo{width:28px;height:28px}.bar h1{font-size:1.08rem}.tabs button{padding:.15rem .38rem;font-size:.9rem}}
 .tabs{display:flex;gap:.2rem}
 .tabs button{background:transparent;color:var(--bg);border:2px solid transparent;border-radius:6px;padding:.15rem .55rem;min-height:34px;white-space:nowrap;font:600 .98rem "Barlow Condensed",Arial,sans-serif;cursor:pointer;opacity:.75}
 .tabs button[aria-selected="true"]{opacity:1;border-color:var(--bg)}
@@ -323,7 +329,10 @@ body:not([data-role="owner"]) .owner-only{display:none!important}
 </head>
 <body>
 <header><div class="bar">
-  <h1>BIAC Fab Orders</h1>
+  <div class="brand">
+    <img class="brandlogo" src="/biac-logo-128.png" width="34" height="34" alt="">
+    <h1>BIAC Fab Orders</h1>
+  </div>
   <nav class="tabs" role="tablist">
     <button role="tab" id="tabNew" aria-selected="true">New order</button>
     <button role="tab" id="tabQueue" aria-selected="false">Shop queue<span class="count" id="openCount" hidden></span></button>
@@ -483,13 +492,15 @@ let items=[]; let orders=[]; let editingId=null, editingCode=""; let myName=""; 
 const LET="ABCDEFGH";
 const SHEET_CSS=`.sheet{font:10pt "Times New Roman",Times,serif;color:#000;background:#fff;width:7.6in;margin:0 auto;break-after:page;page-break-after:always}
 .sheet:last-child{break-after:auto;page-break-after:auto}
-.sheet h1{text-align:center;font:700 15pt "Times New Roman",Times,serif;margin:0 0 2pt}
+.sheet .sheettop{display:flex;align-items:center;justify-content:center;gap:8pt;margin:2pt 0 4pt;min-height:.46in}
+.sheet .sheetlogo{width:.46in;height:.46in;display:block;flex:none}
+.sheet h1{text-align:center;font:700 15pt "Times New Roman",Times,serif;margin:0}
 .sheet .hdr{width:100%;border-collapse:collapse;border:1px solid #000}
 .sheet .hdr td{border-bottom:1px solid #000;padding:2pt 4pt;vertical-align:top;font:10pt Arial,sans-serif}
 .sheet .hdr b{font:700 8pt "Times New Roman",serif;margin-right:4pt}
 .sheet .hdr td:first-child b{font-size:11pt}
-.sheet .boxes{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,2.2in);grid-auto-flow:column;border:1px solid #000;border-top:none}
-.sheet .box{display:grid;grid-template-columns:.75in 1fr;height:2.2in;border-bottom:1px solid #000}
+.sheet .boxes{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,2.12in);grid-auto-flow:column;border:1px solid #000;border-top:none}
+.sheet .box{display:grid;grid-template-columns:.75in 1fr;height:2.12in;border-bottom:1px solid #000}
 .sheet .box:nth-child(-n+4){border-right:1px solid #000}
 .sheet .box:nth-child(4n){border-bottom:none}
 .sheet .lc{display:flex;flex-direction:column;border-right:1px solid #000}
@@ -520,7 +531,7 @@ const SHEET_CSS=`.sheet{font:10pt "Times New Roman",Times,serif;color:#000;backg
 .sheet .fd .cl{fill:none;stroke:#000;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .sheet .fd text.ph{fill:#999}
 .sheet .pdet{font-size:9pt}
-.sheet .photopage{border:1px solid #000;border-top:none;height:8.8in;display:flex;flex-direction:column;padding:6pt}
+.sheet .photopage{border:1px solid #000;border-top:none;height:8.48in;display:flex;flex-direction:column;padding:6pt}
 .sheet .photopage .pcap{font:700 11pt Arial,sans-serif;margin-bottom:4pt;order:-1}
 .sheet .photopage .sheetphoto.big{flex:1 1 0;min-height:0;width:100%;height:auto;object-fit:contain}`;
 document.head.insertAdjacentHTML("beforeend",`<style>${SHEET_CSS}</style>`); let filter="all"; let db=null; let userId=null; let downloads=null;
@@ -771,7 +782,7 @@ function sheetHTML(o){
       boxes+=`<div class="box"><div class="lc"><div class="letter">${LET[j]}.</div><div class="qs">QTY:<span class="val">${it?esc(it.qty):""}</span></div><div class="qs">SL<span class="val">${it?esc(it.sl||""):""}</span></div><div class="mark"><span class="val">${it?esc(it.mark||""):""}</span></div></div>
       <div class="rc"><div class="phead"><div class="ptype">${it?esc(TYPES[it.type]?.label||it.type)+(it.gauge?", "+esc(it.gauge):""):""}</div><div class="chkd"${it?` data-i="${i}"`:""}>CHKD:${chk?"<b>&#10003;</b>":""}</div></div>${it?`${DRAW[it.type]?"":`<div class="pdet">${esc(describe(it))}</div>`}${it.notes?`<div class="pnote">${esc(it.notes)}</div>`:""}${DRAW[it.type]?drawSVG(it):it.type==="photo"?(it.f&&it.f.photo?`<img class="sheetphoto" src="${esc(it.f.photo)}" alt="Field sketch photo">`:""):(TYPES[it.type]&&it.type!=="other"?`<svg viewBox="0 0 36 28">${TYPES[it.type].icon}</svg>`:"")}`:""}</div></div>`;
     }
-    out+=`<div class="sheet"><h1>FABRICATION ORDER</h1><table class="hdr">
+    out+=`<div class="sheet"><div class="sheettop"><img class="sheetlogo" src="/biac-logo-sheet.png" width="44" height="44" alt="Big Island Air Conditioning"><h1>FABRICATION ORDER</h1></div><table class="hdr">
     <tr><td style="width:50%"><b>JOB NAME:</b>${esc(o.job)}</td><td><b>INPUT BY:</b>${esc(o.inputBy||"")}</td><td><b>ORDERED BY:</b>${esc(o.by||"")}</td></tr>
     <tr><td><b>INSTRUCTIONS:</b>${esc(o.notes||"")}</td><td><b>CUT BY:</b>${esc(o.cutBy||"")}</td><td><b>DATE ORDERED:</b>${esc(ordered)}</td></tr>
     <tr><td><b>PG:</b>${o.pgStart?o.pgStart+p:`${p+1} of ${pages}`}</td><td><b>ASSM BY:</b>${esc(o.assmBy||"")}</td><td><b>DATE NEEDED:</b>${o.pri==="Rush"?"<strong>RUSH</strong> ":""}${esc(fmtDate(o.need))}</td></tr>
@@ -780,9 +791,13 @@ function sheetHTML(o){
   }
   return out;
 }
+async function waitImages(root){
+  const imgs=[...(root||document).querySelectorAll("img")];
+  await Promise.all(imgs.map(im=>im.complete?Promise.resolve():new Promise(res=>{im.onload=im.onerror=()=>res()})));
+}
 async function printOrder(o){
   const pa=$("#printArea");pa.innerHTML=sheetHTML(o);
-  pa.style.cssText="display:block;position:absolute;left:-10000px;top:0";fitDrawings(pa);pa.style.cssText="";
+  pa.style.cssText="display:block;position:absolute;left:-10000px;top:0";fitDrawings(pa);await waitImages(pa);pa.style.cssText="";
   try{window.print()}catch(e){flash("Printing isn’t available here. Try Save PDF.",true)}
 }
 /* ---------- Save PDF: draws the fab order sheet as a letter-size page and writes a PDF (no extra downloads needed) ---------- */
@@ -799,10 +814,11 @@ function pdfDrawings(its){
   const out=its.map(it=>{if(!DRAW[it.type])return null;tmp.innerHTML=`<div class="sheet">${drawSVG(it)}</div>`;fitDrawings(tmp);const sv=tmp.querySelector("svg.fd");
     return sv?{vb:sv.getAttribute("viewBox"),g:sv.querySelector("g.c").innerHTML}:null});
   tmp.remove();return out}
-function pdfPageSVG(o,p,pages,dr){
+function pdfPageSVG(o,p,pages,dr,logo){
   const X0=32.4,W=547.2,s=[];const its=o.items||[];
   const fLabT=sz=>`${PDF_FT} font-size="${sz}" font-weight="700"`,fVal=`${PDF_FA} font-size="10"`;
-  s.push(pT(306,42,"FABRICATION ORDER",`${PDF_FT} font-size="15" font-weight="700"`,"middle"));
+  if(logo)s.push(`<image href="${logo}" x="${X0}" y="14" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>`);
+  s.push(pT(306,38,"FABRICATION ORDER",`${PDF_FT} font-size="15" font-weight="700"`,"middle"));
   const ordered=new Date(o.createdAt||Date.now()).toLocaleDateString("en-US");
   const c1=273.6,c2=120,cols=[X0,X0+c1,X0+c1+c2],cw=[c1,c2,W-c1-c2];
   const rows=[
@@ -810,7 +826,7 @@ function pdfPageSVG(o,p,pages,dr){
     [["INSTRUCTIONS:",o.notes||"",11,2],["CUT BY:",o.cutBy],["DATE ORDERED:",ordered]],
     [["PG:",o.pgStart?String(o.pgStart+p):`${p+1} of ${pages}`,11],["ASSM BY:",o.assmBy],["DATE NEEDED:",(o.pri==="Rush"?"RUSH ":"")+fmtDate(o.need)]],
     [["JOB#",(o.jobNum||"")+(o.code?`   ORDER: ${o.code}`:""),11],["CHECKED BY:",o.checkedBy,8,1,2]]];
-  let y=47;const top=y;
+  let y=54;const top=y;
   rows.forEach(r=>{let h=17;const cells=[];let ci=0;
     r.forEach(([lab,val,lsz=8,maxL=1,span=1])=>{const lf=`bold ${lsz}px "Times New Roman",Times,serif`;const lw=pdfW(lab,lf)+4;
       const width=cw.slice(ci,ci+span).reduce((a,b)=>a+b,0)-lw-8;const lines=maxL>1?pdfWrap(val,"10px Arial",width,maxL):[pdfFit(val,"10px Arial",width)];
@@ -818,7 +834,7 @@ function pdfPageSVG(o,p,pages,dr){
     cells.forEach(c=>{s.push(pT(c.x,y+12,c.lab,fLabT(c.lsz)));c.lines.forEach((l,i)=>s.push(pT(c.x+c.lw,y+12+i*11,l,fVal)))});
     y+=h;s.push(`<line x1="${X0}" y1="${y}" x2="${X0+W}" y2="${y}" stroke="#000" stroke-width=".8"/>`)});
   s.push(`<rect x="${X0}" y="${top}" width="${W}" height="${y-top}" fill="none" stroke="#000" stroke-width=".8"/>`);
-  const BH=158.4,LW=54,bt=y;
+  const BH=154.8,LW=54,bt=y;
   if(isPhotoOrder(o)){const d=dr[0];s.push(`<rect x="${X0}" y="${bt}" width="${W}" height="${BH*4}" fill="none" stroke="#000" stroke-width=".8"/>`);
     let iy=bt+6;const cap=its[0].f&&its[0].f.desc;if(cap){s.push(pT(X0+8,bt+16,pdfFit(cap,"bold 11px Arial",W-16),`${PDF_FA} font-size="11" font-weight="700"`));iy=bt+24}
     if(d&&d.photo)s.push(`<image href="${d.photo}" x="${X0+6}" y="${iy}" width="${W-12}" height="${(bt+BH*4-6-iy).toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`);
@@ -862,9 +878,11 @@ function pdfBuild(imgs){const enc=new TextEncoder(),parts=[],offs=[];let len=0;c
     obj(pid+2,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`);push(im.bytes);push("\nendstream")})});
   const total=3+3*n,xref=len;let x=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
   push(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);return new Blob(parts,{type:"application/pdf"})}
-async function orderPDF(o){const its=o.items||[],pages=Math.max(1,Math.ceil(its.length/8)),dr=pdfDrawings(its),imgs=[];
+let logoData="";
+async function logoDataURL(){if(logoData)return logoData;try{logoData=await urlToDataURL("/biac-logo-sheet.png")}catch(e){logoData=""}return logoData}
+async function orderPDF(o){const its=o.items||[],pages=Math.max(1,Math.ceil(its.length/8)),dr=pdfDrawings(its),imgs=[],logo=await logoDataURL();
   for(let i=0;i<its.length;i++){const it=its[i];if(it.type==="photo"&&it.f&&it.f.photo){try{dr[i]={photo:await urlToDataURL(it.f.photo)}}catch(e){dr[i]=null}}}
-  for(let p=0;p<pages;p++)imgs.push(await pdfSvgToJpeg(pdfPageSVG(o,p,pages,dr),2));return pdfBuild(imgs)}
+  for(let p=0;p<pages;p++)imgs.push(await pdfSvgToJpeg(pdfPageSVG(o,p,pages,dr,logo),2));return pdfBuild(imgs)}
 async function savePDF(o,btn){
   const was=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="Making PDF…"}
   try{const blob=await orderPDF(o);const name=`fab-order-${(o.code||o.jobNum||o.job||"sheet").replace(/[^a-z0-9-]+/gi,"-").replace(/^-+|-+$/g,"").toLowerCase()||"sheet"}.pdf`;
@@ -889,7 +907,7 @@ $("#previewBtn").addEventListener("click",()=>{let o=currentOrder(),saved=null;
   const close=()=>{ov.remove();document.body.style.overflow=""};
   ov.addEventListener("click",e=>{if(e.target.closest("[data-cont]")){close();if(saved)editOrder(saved);else{const t=$("#items .ticket:last-child");t&&t.scrollIntoView({behavior:"smooth",block:"start"})}return}if(e.target===ov||e.target.closest("[data-close]"))close()});
   document.addEventListener("keydown",function k(e){if(e.key==="Escape"){close();document.removeEventListener("keydown",k)}});
-  fitDrawings(ov);layoutSheets(ov);ov.querySelector("[data-close]").focus()});
+  fitDrawings(ov);waitImages(ov).then(()=>layoutSheets(ov));ov.querySelector("[data-close]").focus()});
 $("#printNewBtn").addEventListener("click",()=>{const o=currentOrder();if(!o.items.length)return flash("Add at least one piece to print a sheet.",true);printOrder(o)});
 /* Enter moves to the next box on the order form */
 function hintNext(){document.querySelectorAll("#viewNew input").forEach(i=>i.setAttribute("enterkeyhint","next"))}
@@ -1110,7 +1128,7 @@ function renderQueue(){
         <span class="jg-chev" aria-hidden="true">›</span></button>
       <div class="jg-body">${os.map(o=>orderCard(o,openIds.has(o.id))).join("")}</div></section>`}).join("");
   document.querySelectorAll("#queue details[open]").forEach(fillSheet);
-  fitDrawings($("#queue"));layoutSheets($("#queue"));
+  fitDrawings($("#queue"));waitImages($("#queue")).then(()=>layoutSheets($("#queue")));
 }
 async function patchOrder(id, patch){
   const r=await fetch("/api/orders/"+id,{method:"PATCH",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(patch)});
@@ -1159,7 +1177,7 @@ function layoutSheets(root){if(!root)return;root.querySelectorAll(".sv").forEach
   const W=sv.clientWidth;if(!W)return;
   sv.querySelectorAll(".svp").forEach(w=>{const sh=w.firstElementChild;sh.style.transform="none";const nw=sh.offsetWidth,nh=sh.offsetHeight;const sc=Math.min(1,W/nw);
     sh.style.transform=`scale(${sc})`;w.style.height=`${Math.ceil(nh*sc)}px`})})}
-$("#queue").addEventListener("toggle",e=>{const d=e.target;if(d.open){fillSheet(d);fitDrawings(d);layoutSheets(d)}},true);
+$("#queue").addEventListener("toggle",e=>{const d=e.target;if(d.open){fillSheet(d);fitDrawings(d);waitImages(d).then(()=>layoutSheets(d))}},true);
 $("#qsearch").addEventListener("input",()=>{renderQueue();showJobSuggest()});
 /* arrow at the end of the search bar opens/closes the past-jobs list; × clears the search */
 const qOpen=o=>{$(".qwrap").classList.toggle("open",o);$("#qChev").setAttribute("aria-expanded",o)};

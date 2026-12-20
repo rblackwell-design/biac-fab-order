@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BIAC Fab Orders</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -22,6 +25,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Helvetica Neue",Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 1.2rem) 1rem calc(env(safe-area-inset-bottom,0px) + 1.2rem)}
 .card{width:min(100%,420px);background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:1.3rem 1.1rem 1.2rem;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+.locklogo{display:block;width:104px;height:104px;margin:0 auto .7rem}
 h1{margin:0 0 .25rem;font:700 1.7rem "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-align:center}
 .sub{margin:0 0 1rem;text-align:center;color:var(--muted);font-weight:600}
 label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:.2rem}
@@ -36,6 +40,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </head>
 <body>
   <form class="card" id="lockForm">
+    <img class="locklogo" src="/biac-logo-128.png" width="104" height="104" alt="Big Island Air Conditioning">
     <h1>BIAC Fab Orders</h1>
     <p class="sub">Enter the shop PIN to open the fab order book.</p>
     <label for="pin">PIN</label>
